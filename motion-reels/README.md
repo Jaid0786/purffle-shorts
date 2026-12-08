@@ -1,0 +1,82 @@
+# Motion reel preview
+
+Remotion renders the React and CSS composition at 1080×1920 and 30 fps. The Hindi
+Kokoro voice runs on CPU. FFmpeg normalizes the narration, and each caption
+phrase uses its synthesized audio duration. The highlight sweeps through the
+caption words between phrase boundaries.
+
+Use Python 3.12, Node 22+, FFmpeg, and Chromium. Install the CPU build of PyTorch
+first to avoid a GPU dependency on hosted runners:
+
+```sh
+python -m pip install 'torch==2.7.1' --index-url https://download.pytorch.org/whl/cpu
+python -m pip install 'kokoro==0.9.4' 'transformers<5' soundfile Pillow
+npm ci
+python prepare.py
+npm run render
+```
+
+The sample's conversion demonstration uses a fictional DOCX meeting agenda
+tested with MarkItDown. Its format support and scanned-PDF caveat are backed by
+[Microsoft's documentation](https://github.com/microsoft/markitdown/tree/main#readme)
+and the [OCR extension documentation](https://github.com/microsoft/markitdown/tree/main/packages/markitdown-ocr).
+
+The animation, document cards, gradients, and file-type badges are original.
+The Markdown mark is CC0; its license is in `public/LICENSE.markdown-mark`.
+The [Kokoro model and Hindi voice](https://huggingface.co/hexgrad/Kokoro-82M)
+are distributed under Apache 2.0. The [Remotion Free License](https://www.remotion.dev/docs/license/pricing)
+allows commercial automation for eligible individuals and teams.
+
+## Five-reel review batch
+
+```sh
+python batch.py --output out/review brief-1.json brief-2.json brief-3.json brief-4.json brief-5.json
+```
+
+Each brief uses the sample's JSON shape. Use a `steps` scene with a `panelLabel`
+and up to three `cards` with `icon`, `title`, and `detail` to illustrate any
+tool. A `cta` scene takes an `action`. Keep a source URL for every factual
+claim, and validate the claim against that source before including it. The batch
+rejects repeated topics and identical scripts within the batch and repeated topic
+files already present in the output folder. Source URL validation does not
+replace factual review. The review command only renders local MP4s.
+
+## Narration and drafting
+
+New drafts follow six beats: curiosity hook, what the tool does, how to use it,
+concrete result, free terms or limitations, and a useful CTA. To draft locally:
+
+```sh
+python draft.py verified-evidence.json brief.json --model YOUR_LOCAL_MODEL
+python prepare.py brief.json
+npm run render
+```
+
+The evidence JSON uses the same shape as `script.json`'s `editorial` object.
+Its claims list includes `beat`, `statement` and the inspected HTTPS `source`
+for each claim. The local model drafts from that evidence. Compare draft claims
+to the evidence before publishing. The validator checks coverage and references;
+it cannot independently prove that generated narration is true.
+
+Kokoro `hm_psi` is the default local voice. Scripts use Devanagari for delivery
+and Roman text for captions, commands and filenames. The renderer applies a
+pronunciation dictionary, varied speeds by beat, shorter gaps, and edge-only
+silence trimming. Scene and phrase timing is rebuilt from the audio; the
+word highlight advances visually within each phrase. No network speech API is
+used. Existing pair-form speech entries remain supported.
+
+## Platform review assets
+
+After rendering, a review batch creates separate YouTube, Instagram, and Facebook
+metadata and cover files. A brief can include `trend_evidence` with `keyword`, HTTPS `source`, and
+`observed_at` for each manually verified trend. The renderer records the
+evidence and uses the terms in YouTube tags; collection and verification are
+separate from asset rendering.
+Five reviewed topics map to fifteen approval-pending entries at 09:00, 12:00,
+15:00, 18:00 and 21:00 IST on the requested review date (`--date YYYY-MM-DD`).
+Local output is not published.
+
+`publishing_state.py` supplies a persistent per-account, per-platform reservation
+and result ledger for future API adapters. An ambiguous result stays pending for
+reconciliation; an API client must confirm a remote ID before marking success.
+No live adapter uses this ledger yet.

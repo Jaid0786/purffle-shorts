@@ -1,0 +1,113 @@
+import React from 'react';
+import {AbsoluteFill, Composition, Easing, Img, interpolate, registerRoot, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Audio} from '@remotion/media';
+import data from './timeline.json';
+import './style.css';
+
+const fps = 30;
+const ease = Easing.bezier(.2,.8,.2,1);
+const clamp = {extrapolateLeft:'clamp', extrapolateRight:'clamp'};
+const files = ['DOCX', 'PDF', 'PPTX'];
+
+function Mark({children, tone = 'mint'}) {
+  return <span className={'mark '+tone}>{children === "MD" ? <Img src={staticFile("markdown-mark.svg")} style={{width:66}}/> : children}</span>;
+}
+
+function Backdrop({frame}) {
+  return <AbsoluteFill className="backdrop">
+    <div className="glow" style={{transform:`translate(${Math.sin(frame/92)*125}px,${Math.cos(frame/120)*100}px)`}}/>
+    <div className="grid"/>
+    <div className="ribbon" style={{transform:`rotateX(${54+Math.sin(frame/100)*10}deg) rotateZ(${-28+Math.cos(frame/150)*12}deg)`}}/>
+    {[0,1,2,3,4].map((n)=><div key={n} className={'orb orb-'+n} style={{transform:`translate(${Math.sin(frame/(42+n*12)+n)*48}px,${Math.cos(frame/(58+n*11)+n)*58}px)`}}/>)}
+  </AbsoluteFill>;
+}
+
+function Panel({children, label, className=''}) {
+  return <div className={'panel '+className}><div className="bar"><span className="lights"><i/><i/><i/></span><span>{label}</span></div><div className="panel-body">{children}</div></div>;
+}
+
+function Visual({scene, local}) {
+  const reveal = (n) => {
+    const t=interpolate(local,[n,n+20],[0,1],{...clamp,easing:ease});
+    return {opacity:t,transform:`translateY(${(1-t)*36}px) scale(${.96+.04*t})`};
+  };
+  switch (scene.kind) {
+    case 'hook':
+      return <div className="visual flow">
+        <div className="tile input" style={reveal(5)}><Mark tone="violet">DOC</Mark><strong>meeting.docx</strong><div className="skeleton"><i/><i/><i/></div></div>
+        <div className="beam" style={reveal(28)}>↓</div>
+        <div className="tile output" style={reveal(39)}><Mark>MD</Mark><strong>meeting.md</strong><span className="dim">Headings · Lists · Text</span></div>
+      </div>;
+    case 'tool':
+      return <div className="visual"><Panel label="SUPPORTED INPUTS">
+        <div className="file-grid">{files.map((name,i)=><div className="file" key={name} style={reveal(10+i*13)}><Mark tone={['cyan','violet','gold'][i]}>{name}</Mark></div>)}</div>
+        <div className="rail" style={reveal(47)}><span/><b>↓</b><span/></div>
+        <div className="destination" style={reveal(58)}><Mark>MD</Mark><div><strong>Markdown</strong><br/><span className="dim">Readable, structured text</span></div></div>
+      </Panel></div>;
+    case 'command':
+      return <div className="visual"><Panel label="TERMINAL" className="terminal">
+        <div className="terminal-line"><b>$</b> <span>{'markitdown meeting.docx \\'.slice(0,Math.max(0,Math.floor((local-12)/1.7)))}</span></div>
+        <div className="terminal-line indent" style={reveal(55)}><b>&gt;</b> meeting.md<span className="cursor" style={{opacity:Math.sin(local/4)>0?1:0}}/></div>
+        <div className="terminal-result" style={reveal(80)}><Mark>MD</Mark> meeting.md <span>✓</span></div>
+      </Panel></div>;
+    case 'result':
+      return <div className="visual"><Panel label="MEETING.MD">
+        <div className="code-result">
+          <div style={reveal(5)}><em>#</em> Project check-in</div>
+          <div style={reveal(28)}><em>*</em> Send updated deck</div>
+          <div style={reveal(41)}><em>*</em> Confirm delivery date</div>
+        </div>
+        <div className="select-text" style={reveal(70)}>↑ Copy the section you need</div>
+      </Panel></div>;
+    case 'caution':
+      return <div className="visual two-tiles">
+        <div className="tile callout" style={reveal(4)}><Mark tone="gold">OCR</Mark><div><strong>Scanned page?</strong><br/><span className="dim">Check if the text extracted.</span></div></div>
+        <div className="tile callout" style={reveal(65)}><Mark tone="violet">•••</Mark><div><strong>Private details?</strong><br/><span className="dim">Remove them before pasting.</span></div></div>
+      </div>;
+    case 'steps':
+      return <div className="visual"><Panel label={scene.panelLabel}>
+        <div className="step-list">{scene.cards.map((card,i)=><div className="destination" key={i} style={reveal(i*18+7)}>
+          <Mark tone={['cyan','violet','gold'][i%3]}>{card.icon}</Mark>
+          <div><strong>{card.title}</strong><br/><span className="dim">{card.detail}</span></div>
+        </div>)}</div>
+      </Panel></div>;
+    case 'cta':
+      if (scene.action) return <div className="visual flow"><div className="save" style={reveal(18)}>{scene.action}</div></div>;
+      return <div className="visual flow">
+        <div className="tile chain" style={reveal(14)}><Mark tone="violet">DOC</Mark><b>→</b><Mark>MD</Mark><b>→</b><Mark tone="cyan">AI</Mark></div>
+        <div className="save" style={reveal(54)}>↓ SAVE THE COMMAND</div>
+      </div>;
+  }
+}
+
+function Captions({scene,frame}) {
+  const caption=scene.captions.find(c=>c.start<=frame&&frame<c.end);
+  if (!caption) return null;
+  const words=caption.text.split(' ');
+  const active=Math.min(words.length-1,Math.floor((frame-caption.start)*words.length/(caption.end-caption.start)));
+  return <div className="caption"><div key={caption.start}>{words.map((word,i)=><span key={i} className={i===active?'active':''}>{word}{' '}</span>)}</div></div>;
+}
+
+function Reel({reel}) {
+  const frame=useCurrentFrame();
+  const {durationInFrames}=useVideoConfig();
+  const scene=reel.scenes.find(s=>s.start<=frame&&frame<s.end) ?? reel.scenes[0];
+  const local=frame-scene.start;
+  const enter=spring({frame:local,fps,config:{damping:19,stiffness:115,mass:1}});
+  const exit=interpolate(scene.end-frame,[0,11],[0,1],{...clamp,easing:ease});
+  return <AbsoluteFill className="reel">
+    <Backdrop frame={frame}/>
+    <div className="header"><div className="brand"><span className="brand-mark">✦</span> PRACTICAL AI</div><div className="header-tag">TOOLS &amp; WORKFLOWS</div></div>
+    <div className="scene" style={{opacity:Math.min(enter*1.6,exit),transform:`translateY(${(1-enter)*77-(1-exit)*54}px) scale(${.98+.02*enter})`}}>
+      <div className="kicker">{scene.kicker}</div>
+      <h1>{scene.headline}</h1>
+      <Visual scene={scene} local={local}/>
+    </div>
+    <Captions scene={scene} frame={frame}/>
+    <div className="progress"><i style={{width:`${100*(frame+1)/durationInFrames}%`}}/></div>
+    <Audio src={staticFile('voice.wav')}/>
+  </AbsoluteFill>;
+}
+
+registerRoot(()=> <Composition id="MotionReel" component={Reel} width={1080} height={1920}
+  fps={fps} durationInFrames={data.scenes.at(-1).end} defaultProps={{reel:data}}/>);
