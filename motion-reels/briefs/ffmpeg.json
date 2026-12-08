@@ -1,0 +1,159 @@
+{
+  "topic": "Resize landscape clips for vertical video with FFmpeg",
+  "title": "FFmpeg vertical video without stretching",
+  "description": "Resize landscape clips for vertical video with FFmpeg",
+  "hashtags": [
+    "#KatariaVerse",
+    "#HinglishTech",
+    "#Tutorial"
+  ],
+  "sources": [
+    "https://ffmpeg.org/ffmpeg-filters.html#scale"
+  ],
+  "editorial": {
+    "example": "ffmpeg -i input.mp4 -vf 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2' vertical.mp4",
+    "free_terms": "Local FFmpeg tools require no paid cloud service.",
+    "claims": [
+      {
+        "beat": "tool",
+        "statement": "Resize landscape clips for vertical video with FFmpeg",
+        "source": "https://ffmpeg.org/ffmpeg-filters.html#scale"
+      },
+      {
+        "beat": "method",
+        "statement": "ffmpeg -i input.mp4 -vf 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2' vertical.mp4",
+        "source": "https://ffmpeg.org/ffmpeg-filters.html#scale"
+      },
+      {
+        "beat": "terms",
+        "statement": "Local FFmpeg tools require no paid cloud service.",
+        "source": "https://ffmpeg.org/ffmpeg-filters.html#scale"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "steps",
+      "beat": "hook",
+      "kicker": "HOOK",
+      "headline": "Stretching looks wrong",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "?",
+          "title": "Stretching looks wrong",
+          "detail": "Landscape clip stretch ho rahi hai?"
+        }
+      ],
+      "speech": [
+        {
+          "text": "लैंडस्केप वीडियो को रील के लिए खींचने से चेहरा लंबा दिखता है? एक आसान तरीका है।",
+          "caption": "Landscape clip stretch ho rahi hai?"
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "tool",
+      "kicker": "TOOL",
+      "headline": "Scale plus padding",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "AI",
+          "title": "Scale plus padding",
+          "detail": "Scale preserves proportions. Pad fills the canvas."
+        }
+      ],
+      "speech": [
+        {
+          "text": "एफ एफ एम पेग में स्केल वीडियो का अनुपात रखता है। पैड बाकी जगह भर देता है।",
+          "caption": "Scale preserves proportions. Pad fills the canvas."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "method",
+      "kicker": "METHOD",
+      "headline": "Fit the frame",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "RUN",
+          "title": "Fit the frame",
+          "detail": "ffmpeg -i input.mp4 -vf 'scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2' vertical.mp4"
+        }
+      ],
+      "speech": [
+        {
+          "text": "स्क्रीन की कमांड में पहले वीडियो को वर्टिकल कैनवस के अंदर फिट करो। फिर उसे बीच में रखो।",
+          "caption": "Fit inside 1080 × 1920 and center it."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "result",
+      "kicker": "RESULT",
+      "headline": "Watch the edges",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "✓",
+          "title": "Watch the edges",
+          "detail": "Review borders and subtitle placement."
+        }
+      ],
+      "speech": [
+        {
+          "text": "अब पूरा फुटेज दिखेगा और खाली जगह ऊपर नीचे भर जाएगी। सबटाइटल का प्लेसमेंट फिर चेक करो।",
+          "caption": "Review borders and subtitle placement."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "terms",
+      "kicker": "TERMS",
+      "headline": "Run locally",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "INFO",
+          "title": "Run locally",
+          "detail": "Runs locally without a paid upload service."
+        }
+      ],
+      "speech": [
+        {
+          "text": "ये काम अपने कंप्यूटर पर हो जाता है, किसी पेड वीडियो अपलोड सर्विस की ज़रूरत नहीं।",
+          "caption": "Runs locally without a paid upload service."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "cta",
+      "kicker": "CTA",
+      "headline": "Save this workflow",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "SAVE",
+          "title": "Save this workflow",
+          "detail": "Test one clip, then reuse the command."
+        }
+      ],
+      "speech": [
+        {
+          "text": "पहले एक छोटी क्लिप पर टेस्ट करो। अगर रिज़ल्ट सही है तो यही कमांड बाकी क्लिप्स पर चलाओ।",
+          "caption": "Test one clip, then reuse the command."
+        }
+      ]
+    }
+  ],
+  "trend_aliases": [
+    "ffmpeg"
+  ]
+}

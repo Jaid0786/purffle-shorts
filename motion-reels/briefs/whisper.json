@@ -1,0 +1,159 @@
+{
+  "topic": "Transcribe Hindi audio with local Whisper",
+  "title": "Turn Hindi audio into editable text with Whisper",
+  "description": "Transcribe Hindi audio with local Whisper",
+  "hashtags": [
+    "#KatariaVerse",
+    "#HinglishTech",
+    "#Tutorial"
+  ],
+  "sources": [
+    "https://github.com/openai/whisper"
+  ],
+  "editorial": {
+    "example": "whisper clip.mp3 --model small --language Hindi --output_format srt",
+    "free_terms": "MIT-licensed local model and code; review recognition errors.",
+    "claims": [
+      {
+        "beat": "tool",
+        "statement": "Transcribe Hindi audio with local Whisper",
+        "source": "https://github.com/openai/whisper"
+      },
+      {
+        "beat": "method",
+        "statement": "whisper clip.mp3 --model small --language Hindi --output_format srt",
+        "source": "https://github.com/openai/whisper"
+      },
+      {
+        "beat": "terms",
+        "statement": "MIT-licensed local model and code; review recognition errors.",
+        "source": "https://github.com/openai/whisper"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "steps",
+      "beat": "hook",
+      "kicker": "HOOK",
+      "headline": "Audio se captions",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "?",
+          "title": "Audio se captions",
+          "detail": "Hindi audio se captions banao."
+        }
+      ],
+      "speech": [
+        {
+          "text": "हिंदी ऑडियो से कैप्शन बनाने के लिए हर लाइन हाथ से टाइप करने की ज़रूरत नहीं।",
+          "caption": "Hindi audio se captions banao."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "tool",
+      "kicker": "TOOL",
+      "headline": "Meet Whisper",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "AI",
+          "title": "Meet Whisper",
+          "detail": "Whisper turns speech into editable text."
+        }
+      ],
+      "speech": [
+        {
+          "text": "व्हिस्पर रिकॉर्डिंग को टेक्स्ट में बदलता है। लोकल मॉडल के साथ इसे अपने कंप्यूटर पर चला सकते हो।",
+          "caption": "Whisper turns speech into editable text."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "method",
+      "kicker": "METHOD",
+      "headline": "Run one command",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "RUN",
+          "title": "Run one command",
+          "detail": "whisper clip.mp3 --model small --language Hindi --output_format srt"
+        }
+      ],
+      "speech": [
+        {
+          "text": "व्हिस्पर और एफ एफ एम पेग इंस्टॉल करने के बाद ऑडियो फाइल पर स्क्रीन वाली कमांड चलाओ।",
+          "caption": "Run Whisper with a Hindi language hint."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "result",
+      "kicker": "RESULT",
+      "headline": "Open the result",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "✓",
+          "title": "Open the result",
+          "detail": "Open the SRT to inspect caption timings."
+        }
+      ],
+      "speech": [
+        {
+          "text": "आउटपुट में एस आर टी फाइल मिलेगी। एडिटर में खोलो और देखो कैप्शन किस समय शुरू होता है।",
+          "caption": "Open the SRT to inspect caption timings."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "terms",
+      "kicker": "TERMS",
+      "headline": "Check every name",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "INFO",
+          "title": "Check every name",
+          "detail": "Review names and mixed-language terms."
+        }
+      ],
+      "speech": [
+        {
+          "text": "लोकल प्रोजेक्ट ओपन सोर्स है। फिर भी नाम और मिले जुले हिंदी इंग्लिश शब्द एक बार सुनकर सही करो।",
+          "caption": "Review names and mixed-language terms."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "cta",
+      "kicker": "CTA",
+      "headline": "Try a short clip",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "SAVE",
+          "title": "Try a short clip",
+          "detail": "Test with a ten-second clip."
+        }
+      ],
+      "speech": [
+        {
+          "text": "पहले दस सेकंड की क्लिप पर ट्राय करो। कमांड के लिए वीडियो सेव कर लो।",
+          "caption": "Test with a ten-second clip."
+        }
+      ]
+    }
+  ],
+  "trend_aliases": [
+    "whisper"
+  ]
+}

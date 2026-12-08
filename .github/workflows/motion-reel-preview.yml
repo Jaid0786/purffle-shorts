@@ -2,6 +2,14 @@ name: Motion reel preview
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Review deliverable
+        type: choice
+        options:
+          - sample
+          - five-reel-batch
+        default: sample
 
 permissions:
   contents: read
@@ -9,7 +17,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: motion-reels
@@ -31,11 +39,15 @@ jobs:
           python -m pip install 'kokoro==0.9.4' 'transformers<5' soundfile Pillow
           npm ci
       - name: Render sample
+        if: inputs.mode == 'sample'
         run: |
           python prepare.py
-          npm run render -- --concurrency=4
+          npm run render -- --concurrency=100%
           ffmpeg -v error -i out/motion-reel.mp4 -f null -
           python platform_assets.py script.json out/platforms
+      - name: Build five-reel approval batch
+        if: inputs.mode == 'five-reel-batch'
+        run: python daily_review.py --output out/daily
       - uses: actions/upload-artifact@v4
         with:
           name: motion-reel-preview

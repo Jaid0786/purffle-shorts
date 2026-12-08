@@ -80,3 +80,24 @@ Local output is not published.
 and result ledger for future API adapters. An ambiguous result stays pending for
 reconciliation; an API client must confirm a remote ID before marking success.
 No live adapter uses this ledger yet.
+
+## KATARIA VERSE review runs
+
+```sh
+python daily_review.py --output out/daily --plan-only
+python daily_review.py --output out/daily
+```
+
+The daily review selects five distinct source-backed briefs, matches their
+tool names against Google Trends India's public RSS, and records the observed
+keywords and time. A brief with no matching trend remains evergreen. A
+failed feed is recorded and falls back to reviewed evergreen briefs. The
+starter catalog contains five reels. Replenish it with source-reviewed briefs
+before future runs; the planner stops when fewer than five fresh topics remain.
+
+On a persistent runner, keep the same output directory to retain topic, script
+and retry history. The fork's manual GitHub workflow also offers a
+`five-reel-batch` mode that exports one review artifact. GitHub-hosted runs
+start on fresh runners, so that mode does not share cross-run duplicate
+history. No scheduled workflow or automated publishing is enabled. Slot
+manifests are review data, with one entry per platform at each IST time.
