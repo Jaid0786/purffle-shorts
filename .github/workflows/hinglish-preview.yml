@@ -1,0 +1,46 @@
+name: Hinglish reel preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CAPTION_FONT: /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf
+      UPLOAD: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core espeak-ng
+          python -m pip install .
+      - name: Render the approval sample
+        run: >-
+          python -m purffle_shorts make --script examples/hinglish-tech-preview.json
+          --lang hi --tts system --voice hi --resolution 1080x1920 --visuals generated
+          --no-music --no-emoji --no-upload
+      - name: Verify sample
+        run: |
+          video=$(find output_videos -name short.mp4 -print -quit)
+          test -n "$video"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$video")" = "1080,1920"
+          test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 "$video")" = "audio"
+          test -s "$(dirname "$video")/captions.srt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hinglish-reel-preview
+          path: |
+            output_videos/**/short.mp4
+            output_videos/**/captions.srt
+            output_videos/**/metadata.json
+          if-no-files-found: error
+          retention-days: 2
