@@ -6,6 +6,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -58,10 +59,10 @@ def verify_video(path: Path) -> None:
         raise ValueError(f"Unexpected video format or duration: {path}")
 
 
-def render_batch(paths: list[Path], destination: Path, day: date) -> None:
+def render_batch(paths: list[Path], destination: Path, day: date, slot: int | None = None) -> None:
     batch = read_batch(paths)
     destination.mkdir(parents=True, exist_ok=True)
-    for path, topic_id in batch:
+    for path, topic_id in (batch if slot is None else [batch[slot]]):
         video = destination / f"{topic_id}.mp4"
         brief_hash = hashlib.sha256(path.read_bytes()).hexdigest()
         receipt = destination / topic_id / "rendered-brief.sha256"
@@ -75,10 +76,20 @@ def render_batch(paths: list[Path], destination: Path, day: date) -> None:
         browser = os.environ.get("REMOTION_BROWSER_EXECUTABLE")
         browser_flags = [f"--browser-executable={browser}"] if browser else []
         try:
-            subprocess.run([
+            args = [
                 str(ROOT / "node_modules/.bin/remotion"), "render", "src/index.jsx",
                 "MotionReel", str(temporary), "--concurrency=100%", *browser_flags
-            ], check=True, cwd=ROOT)
+            ]
+            for attempt in range(2):
+                try:
+                    subprocess.run(args, check=True, cwd=ROOT, timeout=600)
+                    break
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                    temporary.unlink(missing_ok=True)
+                    if attempt == 1:
+                        raise
+                    print("Render failed; retrying once.", flush=True)
+                    time.sleep(5)
             verify_video(temporary)
             write_assets(json.loads(path.read_text()), destination / topic_id)
             receipt.write_text(brief_hash + "\n")

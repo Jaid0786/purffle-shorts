@@ -101,3 +101,39 @@ and retry history. The fork's manual GitHub workflow also offers a
 start on fresh runners, so that mode does not share cross-run duplicate
 history. No scheduled workflow or automated publishing is enabled. Slot
 manifests are review data, with one entry per platform at each IST time.
+
+## KATARIA VERSE external dispatch (disabled)
+
+The separate workflow `kataria-verse-dispatch.yml` only declares
+`workflow_dispatch`. Its `test` mode renders five approval-only videos.
+Its `slot` mode requires the repository variable
+`KV_EXTERNAL_DISPATCH_ENABLED=true`, validates the current run's IST slot,
+and generates one review video at that slot. It never posts to social media.
+
+After approval, first register the workflow on the repository's default
+branch. Keep the scheduler and the workflow variable disabled while reviewing.
+The cron-job.org request configuration is:
+
+- Timezone: `Asia/Kolkata`.
+- Schedule: `0 9,12,15,18,21 * * *`.
+- Method: `POST`.
+- Target: `https://api.github.com/repos/Jaid0786/purffle-shorts/actions/workflows/kataria-verse-dispatch.yml/dispatches`.
+- JSON body: `{"ref":"main","inputs":{"mode":"slot"}}`.
+- Headers: `Content-Type: application/json`, `Accept: application/vnd.github+json`,
+  and a dedicated repository-scoped GitHub authorization token with Actions
+  write permission. Enter that token in the scheduler's authorization header
+  only. No existing automation token is required or reused.
+
+The first eligible slot freezes five choices made from Google Trends India
+matches and public release metadata from the allowlisted official GitHub
+projects. Release variants name their upstream release and pair it with the
+existing source-verified demo. They do not claim release-note features.
+Unmatched topics remain evergreen. If fewer than five distinct source-backed
+candidates are available, stop and surface the shortage.
+
+The slot job uses a separate Git branch, `kv-render-state`, to retain daily
+briefs and completed slot receipts across fresh runners. It never pushes to
+main or the review branch. Completed slots are skipped. A slot artifact is
+marked complete only after upload. Remotion transient failures get one retry.
+There is no internal cron and no credentials or publishing integrations for
+YouTube, Instagram or Facebook in this workflow.
