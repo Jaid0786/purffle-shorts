@@ -50,7 +50,12 @@ function CaptionStudio({scene, local, reveal, cue}) {
 
 function TrimStage({scene, local, reveal, cue}) {
   const shot = (name, caption) => <div className="trim-shot"><Img src={staticFile("ffmpeg-demo/"+name+".png")}/><span>{caption}</span></div>;
-  const rail = <div className="trim-rail"><div className="trim-range"/><div className="trim-playhead" style={{left:`${Math.min(local/3,100)}%`}}/><div className="trim-scale"><span>0s</span><span>2s</span><span>5s</span><span>8s</span></div></div>;
+  const rangeCue = scene.demo === 'source' ? scene.captions[1] : scene.captions[0];
+  const rangeStart = rangeCue.start - scene.start;
+  const rangeEnd = rangeCue.end - scene.start;
+  const position = interpolate(local,[rangeStart,rangeEnd],[25,62.5],clamp);
+  const rail = <div className="trim-rail"><div className="trim-range"/><div className="trim-playhead" style={{left:`${position}%`}}/><div className="trim-scale"><span>0s</span><span>2s</span><span>5s</span><span>8s</span></div></div>;
+
   switch (scene.demo) {
     case 'source':
     case 'plan':
