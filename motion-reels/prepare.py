@@ -18,7 +18,7 @@ from editorial import PACING, PRONUNCIATION, display_caption, speech_parts, vali
 ROOT = Path(__file__).resolve().parent
 FPS = 30
 RATE = 24000
-VOICE = "hm_psi"
+VOICE = "hm_omega"
 TERMS = re.compile(r"(?<![A-Za-z])(" + "|".join(map(re.escape, PRONUNCIATION)) + r")(?![A-Za-z])")
 
 
@@ -40,6 +40,17 @@ def trim_edges(audio: np.ndarray) -> np.ndarray:
     end = min(len(audio), (int(active[-1]) + 1) * window + 6 * window)
     return audio[start:end]
 
+
+
+def brighten_delivery(audio: np.ndarray) -> np.ndarray:
+    """Raise the voice register slightly while retaining its speaking pace."""
+    rendered = subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error",
+        "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0",
+        "-af", "asetrate=25920,aresample=24000,atempo=0.925926",
+        "-f", "f32le", "pipe:1",
+    ], input=audio.astype("<f4", copy=False).tobytes(), capture_output=True, check=True)
+    return np.frombuffer(rendered.stdout, dtype="<f4")
 
 
 def verify_master(path: Path, expected_seconds: float) -> None:
@@ -73,7 +84,7 @@ def prepare(script_path: Path) -> None:
                 ]
                 if not spoken:
                     raise RuntimeError(f"No audio for {caption}")
-                audio = trim_edges(np.concatenate(spoken))
+                audio = trim_edges(brighten_delivery(np.concatenate(spoken)))
                 packet = RATE // FPS
                 length = ((len(audio) + RATE * pause_ms // 1000 + packet - 1) // packet) * packet
                 scene["captions"].append({

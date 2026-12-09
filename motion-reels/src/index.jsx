@@ -35,6 +35,14 @@ function Visual({scene, local}) {
   switch (scene.kind) {
     case 'hook':
       return <div className="visual flow">
+        <div className="visual-example" style={reveal(cue(0))}>
+          <Panel label="WORD  ·  MEETING.DOCX">
+            <div className="document-preview">
+              <strong>Project check-in</strong>
+              <ul><li>Send updated deck</li><li>Confirm delivery date</li></ul>
+            </div>
+          </Panel>
+        </div>
         <div className="tile input" style={reveal(5)}><Mark tone="violet">DOC</Mark><strong>meeting.docx</strong><div className="skeleton"><i/><i/><i/></div></div>
         <div className="beam" style={reveal(28)}>↓</div>
         <div className="tile output" style={reveal(39)}><Mark>MD</Mark><strong>meeting.md</strong><span className="dim">Headings · Lists · Text</span></div>
@@ -63,7 +71,13 @@ function Visual({scene, local}) {
           <div style={reveal(28)}><em>*</em> Send updated deck</div>
           <div style={reveal(41)}><em>*</em> Confirm delivery date</div>
         </div>
-        <div className="select-text" style={reveal(cue(1, 70))}>↑ Copy the section you need</div>
+        <div className="select-text example-prompt" style={reveal(cue(1, 70))}>
+          <span>AI CHAT PROMPT</span>Turn these two tasks into a checklist.
+        </div>
+        <div className="checklist-example" style={reveal(cue(1, 70)+19)}>
+          <div>☐ Send updated deck</div>
+          <div>☐ Confirm delivery date</div>
+        </div>
       </Panel></div>;
     case 'caution':
       return <div className="visual two-tiles">

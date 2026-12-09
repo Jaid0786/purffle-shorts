@@ -48,3 +48,12 @@ h1{font-size:93px;line-height:1.02;letter-spacing:-6px;margin:0 0 52px;white-spa
 .terminal-line{font-size:29px}
 .caption{font-size:48px;padding:22px 30px;top:1410px}
 h1{letter-spacing:-3px;line-height:1.15}
+
+.document-preview{font-size:29px;line-height:1.33}
+.document-preview strong{font-size:37px}
+.document-preview ul{margin:13px 0 0;padding-left:38px}
+.visual-example .panel-body{padding:26px 38px}
+.visual-example .bar{height:58px;font-size:20px}
+.example-prompt{display:grid;gap:4px;margin-top:24px;padding:14px 20px}
+.example-prompt span{font-size:17px;letter-spacing:2px}
+.checklist-example{margin-top:14px;padding:16px 20px;background:#142c49;color:#eff6ff;border-radius:14px;font-size:26px;line-height:1.42}
