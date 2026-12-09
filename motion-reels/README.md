@@ -135,5 +135,16 @@ The slot job uses a separate Git branch, `kv-render-state`, to retain daily
 briefs and completed slot receipts across fresh runners. It never pushes to
 main or the review branch. Completed slots are skipped. A slot artifact is
 marked complete only after upload. Remotion transient failures get one retry.
-There is no internal cron and no credentials or publishing integrations for
-YouTube, Instagram or Facebook in this workflow.
+There is no internal cron or publishing step in this workflow.
+
+### YouTube OAuth verification
+
+Use a dedicated Google Cloud project and select the KATARIA VERSE channel when
+granting `youtube.readonly` and `youtube.upload`. Store the OAuth client ID,
+client secret and refresh token in GitHub Actions secrets
+`KV_YOUTUBE_CLIENT_ID`, `KV_YOUTUBE_CLIENT_SECRET` and
+`KV_YOUTUBE_REFRESH_TOKEN`. Set the reviewed channel's canonical ID in the
+repository variable `KV_YOUTUBE_CHANNEL_ID`. The manual `youtube-check` mode
+refreshes the grant, checks both scopes and requires the authenticated channel
+to match that ID. It never calls the upload endpoint. The external scheduler
+uses `slot`, which does not receive the YouTube credentials.

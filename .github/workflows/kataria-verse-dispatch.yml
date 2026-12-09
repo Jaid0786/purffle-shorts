@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Render five test videos, or process the current IST slot
+        description: Render five test videos, verify YouTube OAuth, or process the current IST slot
         type: choice
-        options: [test, slot]
+        options: [test, youtube-check, slot]
         default: test
 
 permissions:
@@ -33,6 +33,20 @@ jobs:
           path: motion-reels/out/daily/
           retention-days: 2
           if-no-files-found: error
+
+  youtube-check:
+    if: inputs.mode == 'youtube-check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify dedicated YouTube OAuth and channel without uploading
+        env:
+          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
+          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
+          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
+          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
+        run: python3 motion-reels/youtube_check.py
 
   slot:
     if: inputs.mode == 'slot' && vars.KV_EXTERNAL_DISPATCH_ENABLED == 'true'
