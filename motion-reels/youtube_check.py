@@ -20,7 +20,18 @@ def request_json(request, stage):
         with urlopen(request, timeout=20) as response:
             result = json.load(response)
     except HTTPError as exc:
-        raise SystemExit(f"{stage} failed (HTTP {exc.code}).") from None
+        reason = ""
+        if request.full_url == TOKEN_URL:
+            try:
+                payload = json.loads(exc.read(4096))
+            except (OSError, ValueError):
+                payload = None
+            if isinstance(payload, dict):
+                code = payload.get("error")
+                if code in ("invalid_grant", "invalid_client", "invalid_request",
+                            "unauthorized_client", "invalid_scope", "unsupported_grant_type"):
+                    reason = f" {code}."
+        raise SystemExit(f"{stage} failed (HTTP {exc.code}).{reason}") from None
     except (URLError, TimeoutError, ValueError):
         raise SystemExit(f"{stage} failed: network or response error.") from None
     if not isinstance(result, dict):
