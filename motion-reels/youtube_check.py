@@ -59,6 +59,8 @@ def verify(env):
             or channels.get("nextPageToken")):
         raise SystemExit("OAuth is not bound exclusively to the configured KATARIA VERSE channel.")
 
+    return access_token, channel_id
+
 
 if __name__ == "__main__":
     verify(os.environ)

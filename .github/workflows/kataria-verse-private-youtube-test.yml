@@ -1,0 +1,47 @@
+name: KATARIA VERSE private YouTube test
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Enter PRIVATE to upload one sample only to KATARIA VERSE
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kataria-verse-private-youtube-test
+  cancel-in-progress: false
+
+jobs:
+  private-test:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'PRIVATE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify OAuth and destination
+        env:
+          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
+          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
+          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
+          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
+        run: python3 motion-reels/youtube_check.py
+      - uses: ./.github/actions/kataria-review-runtime
+      - name: Render and decode the existing sample
+        working-directory: motion-reels
+        run: |
+          python prepare.py
+          npm run render -- --concurrency=100%
+          ffmpeg -v error -xerror -i out/motion-reel.mp4 -f null -
+      - name: Upload once and confirm private visibility
+        env:
+          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
+          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
+          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
+          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
+        run: python3 motion-reels/youtube_private_test.py motion-reels/out/motion-reel.mp4
