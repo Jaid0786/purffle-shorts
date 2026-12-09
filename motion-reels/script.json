@@ -17,15 +17,15 @@
     {
       "kind": "hook",
       "kicker": "DOCUMENT WORKFLOW",
-      "headline": "Word की lists\nबिखर जाती हैं?",
+      "headline": "Word की list\nबिगड़ जाती है?",
       "speech": [
         {
-          "text": "Word से copy करते ही headings और lists बिखर जाती हैं?",
-          "caption": "Word से copy करते ही headings और lists बिखर जाती हैं?"
+          "text": "वर्ड से टेक्स्ट कॉपी करते हो, और लिस्ट का फ़ॉर्मैट बिगड़ जाता है?",
+          "caption": "Word से text copy करते हो, और list का format बिगड़ जाता है?"
         },
         {
-          "text": "इसी meeting note को एक command से साफ़ करते हैं।",
-          "caption": "इसी meeting note को एक command से साफ़ करते हैं।"
+          "text": "इस मीटिंग नोट को बदलकर देखो।",
+          "caption": "इस meeting note को बदलकर देखो।"
         }
       ],
       "beat": "hook"
@@ -36,12 +36,12 @@
       "headline": "MarkItDown",
       "speech": [
         {
-          "text": "Microsoft का MarkItDown, file का structure Markdown में निकालता है।",
-          "caption": "Microsoft का MarkItDown, file का structure Markdown में निकालता है।"
+          "text": "ये है मार्क इट डाउन। माइक्रोसॉफ्ट का टूल।",
+          "caption": "ये है MarkItDown। Microsoft का tool।"
         },
         {
-          "text": "इसमें headings और lists पढ़ना आसान हो जाता है।",
-          "caption": "इसमें headings और lists पढ़ना आसान हो जाता है।"
+          "text": "ये वर्ड फ़ाइल को मार्क डाउन में बदलता है। हेडिंग और लिस्ट अलग रहती हैं।",
+          "caption": "ये Word file को Markdown में बदलता है। Heading और list अलग रहती हैं।"
         }
       ],
       "beat": "tool"
@@ -49,19 +49,19 @@
     {
       "kind": "command",
       "kicker": "STEP 1  /  RUN",
-      "headline": "Install. फिर convert.",
+      "headline": "1. Install\n2. Convert",
       "speech": [
         {
-          "text": "पहले terminal में स्क्रीन वाली install command चलाओ।",
-          "caption": "पहले terminal में स्क्रीन वाली install command चलाओ।"
+          "text": "पहले टर्मिनल में ऊपर वाली कमांड से टूल इंस्टॉल करो।",
+          "caption": "पहले terminal में ऊपर वाली command से tool install करो।"
         },
         {
-          "text": "फिर meeting वाली Word file convert करो।",
-          "caption": "फिर meeting वाली Word file convert करो।"
+          "text": "अब नीचे वाली कमांड चलाओ।",
+          "caption": "अब नीचे वाली command चलाओ।"
         },
         {
-          "text": "आउटपुट meeting dot M D में save होगा।",
-          "caption": "आउटपुट meeting.md में save होगा।"
+          "text": "नई फ़ाइल बनेगी। मीटिंग डॉट एम डी।",
+          "caption": "नई file बनेगी। meeting.md।"
         }
       ],
       "beat": "method"
@@ -69,15 +69,15 @@
     {
       "kind": "result",
       "kicker": "STEP 2  /  CHECK",
-      "headline": "दो tasks, साफ़ दिखे।",
+      "headline": "पहले Word।\nअब साफ़ text।",
       "speech": [
         {
-          "text": "ये रही heading। नीचे दोनों action items अलग हैं।",
-          "caption": "ये रही heading। नीचे दोनों action items अलग हैं।"
+          "text": "फ़ाइल खोलो। ऊपर हेडिंग है, नीचे दोनों काम अपनी लाइन में।",
+          "caption": "File खोलो। ऊपर heading है, नीचे दोनों काम अपनी line में।"
         },
         {
-          "text": "अब ये हिस्सा AI chat में डालकर checklist बनवा सकते हो।",
-          "caption": "अब ये हिस्सा AI chat में डालकर checklist बनवा सकते हो।"
+          "text": "अब ए आई से कहो, इन दोनों कामों की चेकलिस्ट बना दो।",
+          "caption": "अब AI से कहो, इन दोनों कामों की checklist बना दो।"
         }
       ],
       "beat": "result"
@@ -85,15 +85,15 @@
     {
       "kind": "steps",
       "kicker": "BEFORE YOU SHARE",
-      "headline": "Free CLI. एक check.",
+      "headline": "Free tool.\nScanned PDF अलग है।",
       "speech": [
         {
-          "text": "इस conversion के लिए paid API नहीं चाहिए।",
-          "caption": "इस conversion के लिए paid API नहीं चाहिए।"
+          "text": "इस वर्ड फ़ाइल को बदलने के लिए ए पी आई की नहीं चाहिए।",
+          "caption": "इस Word file को बदलने के लिए API key नहीं चाहिए।"
         },
         {
-          "text": "स्कैन वाले PDF में text न मिले, तो OCR चाहिए हो सकता है।",
-          "caption": "स्कैन वाले PDF में text न मिले, तो OCR चाहिए हो सकता है।"
+          "text": "स्कैन वाली पी डी एफ में टेक्स्ट न मिले, तो ओ सी आर की ज़रूरत पड़ सकती है।",
+          "caption": "स्कैन वाली PDF में text न मिले, तो OCR की ज़रूरत पड़ सकती है।"
         }
       ],
       "beat": "terms",
@@ -114,11 +114,11 @@
     {
       "kind": "cta",
       "kicker": "TRY IT",
-      "headline": "अगली meeting पर\ntry करो।",
+      "headline": "अगली Word file पर\ntry करो।",
       "speech": [
         {
-          "text": "अगली meeting note के लिए command save कर लो।",
-          "caption": "अगली meeting note के लिए command save कर लो।"
+          "text": "अगली वर्ड फ़ाइल पर ट्राय करना है? कमांड के लिए रील सेव कर लो।",
+          "caption": "अगली Word file पर try करना है? Command के लिए reel save कर लो।"
         }
       ],
       "beat": "cta"
