@@ -1,7 +1,7 @@
 {
   "topic": "Transcribe Hindi audio with local Whisper",
-  "title": "Turn Hindi audio into editable text with Whisper",
-  "description": "Transcribe Hindi audio with local Whisper",
+  "title": "Hindi audio se editable subtitles | Whisper",
+  "description": "Open-source Whisper से Hindi audio का SRT बनाओ और उसे edit करो।",
   "hashtags": [
     "#KatariaVerse",
     "#HinglishTech",
@@ -33,127 +33,106 @@
   },
   "scenes": [
     {
-      "kind": "steps",
+      "kind": "caption-demo",
       "beat": "hook",
-      "kicker": "HOOK",
-      "headline": "Audio se captions",
-      "panelLabel": "KATARIA VERSE • WORKFLOW",
-      "cards": [
-        {
-          "icon": "?",
-          "title": "Audio se captions",
-          "detail": "Hindi audio se captions banao."
-        }
-      ],
+      "kicker": "01 · THE PROBLEM",
+      "headline": "Hindi audio है।\nCaptions कहाँ हैं?",
       "speech": [
         {
-          "text": "हिंदी ऑडियो से कैप्शन बनाने के लिए हर लाइन हाथ से टाइप करने की ज़रूरत नहीं।",
-          "caption": "Hindi audio se captions banao."
+          "text": "वीडियो तैयार है, पर कैप्शन लिखने में टाइम लग रहा है?",
+          "caption": "वीडियो तैयार है, पर captions लिखने में time लग रहा है?"
+        },
+        {
+          "text": "ये छोटा सा हिंदी क्लिप देखो।",
+          "caption": "ये छोटा सा Hindi clip देखो।"
         }
-      ]
+      ],
+      "demo": "wave"
     },
     {
-      "kind": "steps",
+      "kind": "caption-demo",
       "beat": "tool",
-      "kicker": "TOOL",
-      "headline": "Meet Whisper",
-      "panelLabel": "KATARIA VERSE • WORKFLOW",
-      "cards": [
-        {
-          "icon": "AI",
-          "title": "Meet Whisper",
-          "detail": "Whisper turns speech into editable text."
-        }
-      ],
+      "kicker": "02 · THE TOOL",
+      "headline": "Whisper",
       "speech": [
         {
-          "text": "व्हिस्पर रिकॉर्डिंग को टेक्स्ट में बदलता है। लोकल मॉडल के साथ इसे अपने कंप्यूटर पर चला सकते हो।",
-          "caption": "Whisper turns speech into editable text."
+          "text": "व्हिस्पर आवाज़ सुनकर टेक्स्ट बनाता है।",
+          "caption": "Whisper आवाज़ सुनकर text बनाता है।"
+        },
+        {
+          "text": "और हर लाइन का टाइम भी देता है।",
+          "caption": "और हर line का time भी देता है।"
         }
-      ]
+      ],
+      "demo": "pipeline"
     },
     {
-      "kind": "steps",
+      "kind": "caption-demo",
       "beat": "method",
-      "kicker": "METHOD",
-      "headline": "Run one command",
-      "panelLabel": "KATARIA VERSE • WORKFLOW",
-      "cards": [
-        {
-          "icon": "RUN",
-          "title": "Run one command",
-          "detail": "whisper clip.mp3 --model small --language Hindi --output_format srt"
-        }
-      ],
+      "kicker": "03 · THE COMMAND",
+      "headline": "Audio से SRT",
       "speech": [
         {
-          "text": "व्हिस्पर और एफ एफ एम पेग इंस्टॉल करने के बाद ऑडियो फाइल पर स्क्रीन वाली कमांड चलाओ।",
-          "caption": "Run Whisper with a Hindi language hint."
+          "text": "व्हिस्पर और एफ एफ एम पेग सेट अप हैं? टर्मिनल में ये कमांड चलाओ।",
+          "caption": "Whisper और FFmpeg setup हैं? Terminal में ये command चलाओ।"
+        },
+        {
+          "text": "लैंग्वेज में हिंदी रखो। आउटपुट में एस आर टी।",
+          "caption": "Language में Hindi रखो। Output में SRT।"
         }
-      ]
+      ],
+      "demo": "cli"
     },
     {
-      "kind": "steps",
+      "kind": "caption-demo",
       "beat": "result",
-      "kicker": "RESULT",
-      "headline": "Open the result",
-      "panelLabel": "KATARIA VERSE • WORKFLOW",
-      "cards": [
-        {
-          "icon": "✓",
-          "title": "Open the result",
-          "detail": "Open the SRT to inspect caption timings."
-        }
-      ],
+      "kicker": "04 · THE OUTPUT",
+      "headline": "Text भी।\nTiming भी।",
       "speech": [
         {
-          "text": "आउटपुट में एस आर टी फाइल मिलेगी। एडिटर में खोलो और देखो कैप्शन किस समय शुरू होता है।",
-          "caption": "Open the SRT to inspect caption timings."
+          "text": "अब क्लिप डॉट एस आर टी खोलो। शुरू और ख़त्म होने का टाइम यहीं है।",
+          "caption": "अब clip.srt खोलो। शुरू और ख़त्म होने का time यहीं है।"
+        },
+        {
+          "text": "नीचे उसी टाइम पर दिखने वाली लाइन है।",
+          "caption": "नीचे उसी time पर दिखने वाली line है।"
         }
-      ]
+      ],
+      "demo": "srt"
     },
     {
-      "kind": "steps",
+      "kind": "caption-demo",
       "beat": "terms",
-      "kicker": "TERMS",
-      "headline": "Check every name",
-      "panelLabel": "KATARIA VERSE • WORKFLOW",
-      "cards": [
-        {
-          "icon": "INFO",
-          "title": "Check every name",
-          "detail": "Review names and mixed-language terms."
-        }
-      ],
+      "kicker": "05 · THE REVIEW",
+      "headline": "एक बार पढ़ लो।",
       "speech": [
         {
-          "text": "लोकल प्रोजेक्ट ओपन सोर्स है। फिर भी नाम और मिले जुले हिंदी इंग्लिश शब्द एक बार सुनकर सही करो।",
-          "caption": "Review names and mixed-language terms."
+          "text": "नाम और अंग्रेज़ी शब्द एक बार पढ़ लो। जहाँ गलती हो, ठीक कर दो।",
+          "caption": "नाम और English words एक बार पढ़ लो। जहाँ गलती हो, ठीक कर दो।"
+        },
+        {
+          "text": "ये मॉडल लोकल चलता है। ट्रांसक्रिप्शन के लिए ए पी आई की नहीं चाहिए।",
+          "caption": "ये model local चलता है। Transcription के लिए API key नहीं चाहिए।"
         }
-      ]
+      ],
+      "demo": "review"
     },
     {
-      "kind": "steps",
+      "kind": "caption-demo",
       "beat": "cta",
-      "kicker": "CTA",
-      "headline": "Try a short clip",
-      "panelLabel": "KATARIA VERSE • WORKFLOW",
-      "cards": [
-        {
-          "icon": "SAVE",
-          "title": "Try a short clip",
-          "detail": "Test with a ten-second clip."
-        }
-      ],
+      "kicker": "06 · TRY IT",
+      "headline": "पहली clip पर\ntry करो।",
       "speech": [
         {
-          "text": "पहले दस सेकंड की क्लिप पर ट्राय करो। कमांड के लिए वीडियो सेव कर लो।",
-          "caption": "Test with a ten-second clip."
+          "text": "एक छोटी रिकॉर्डिंग से शुरू करो। काम आए तो कमांड सेव कर लो।",
+          "caption": "एक छोटी recording से शुरू करो। काम आए तो command save कर लो।"
         }
-      ]
+      ],
+      "demo": "export"
     }
   ],
   "trend_aliases": [
     "whisper"
-  ]
+  ],
+  "presentation": "caption-studio"
 }

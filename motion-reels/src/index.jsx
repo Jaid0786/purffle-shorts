@@ -26,6 +26,28 @@ function Panel({children, label, className=''}) {
   return <div className={'panel '+className}><div className="bar"><span className="lights"><i/><i/><i/></span><span>{label}</span></div><div className="panel-body">{children}</div></div>;
 }
 
+function CaptionStudio({scene, local, reveal, cue}) {
+  const waveform = <div className="studio-wave">{Array.from({length:42}, (_,i) => {
+    const height = 12 + 68 * Math.abs(Math.sin(i * 1.31) * Math.cos(i * .36));
+    return <i key={i} style={{height,opacity:i<local/4?1:.34}}/>;
+  })}</div>;
+  const panel = (label, children) => <Panel label={label} className="studio-panel">{children}</Panel>;
+  switch (scene.demo) {
+    case 'wave':
+      return panel('AUDIO TRACK  /  CLIP.MP3', <>{waveform}<div className="studio-scale"><span>00:00</span><span>00:05</span><span>00:10</span></div><div className="studio-note" style={reveal(cue(1))}>Hindi recording</div></>);
+    case 'pipeline':
+      return panel('LOCAL TRANSCRIPTION', <div className="studio-stack"><div>01　clip.mp3</div><div style={reveal(cue(1))}>02　Text + timestamps</div></div>);
+    case 'cli':
+      return panel('TERMINAL', <><div className="studio-code">whisper clip.mp3 --model small --language Hindi --output_format srt --fp16 False</div><div className="studio-note" style={reveal(cue(1))}>Hindi　・　SRT</div></>);
+    case 'srt':
+      return panel('CLIP.SRT  /  EXAMPLE', <><div className="studio-code">1<br/>00:00:00,000 --&gt; 00:00:02,500</div><div className="studio-note" style={reveal(cue(1))}>आज की मीटिंग तीन बजे है।</div></>);
+    case 'review':
+      return panel('CAPTION EDITOR  /  EXAMPLE', <><div className="studio-stack"><div><del>तीन बढे</del></div><div>तीन बजे ✓</div></div><div className="studio-note" style={reveal(cue(1))}>Local model · No API key</div></>);
+    case 'export':
+      return panel('EXPORT', <div className="studio-stack"><div>clip.mp3 → clip.srt</div><div>Ready to import</div></div>);
+  }
+}
+
 function Visual({scene, local}) {
   const cue = (i, fallback = 0) => (scene.captions[i]?.start ?? scene.start + fallback) - scene.start;
   const reveal = (n) => {
@@ -33,6 +55,8 @@ function Visual({scene, local}) {
     return {opacity:t,transform:`translateY(${(1-t)*36}px) scale(${.96+.04*t})`};
   };
   switch (scene.kind) {
+    case 'caption-demo':
+      return <CaptionStudio scene={scene} local={local} reveal={reveal} cue={cue}/>;
     case 'hook':
       return <div className="visual flow">
         <div className="visual-example" style={reveal(cue(0))}>
@@ -116,7 +140,7 @@ function Reel({reel}) {
   const local=frame-scene.start;
   const enter=spring({frame:local,fps,config:{damping:19,stiffness:115,mass:1}});
   const exit=interpolate(scene.end-frame,[0,11],[0,1],{...clamp,easing:ease});
-  return <AbsoluteFill className="reel">
+  return <AbsoluteFill className={reel.presentation === "caption-studio" ? "reel caption-studio" : "reel"}>
     <Backdrop frame={frame}/>
     <div className="header"><div className="brand"><span className="brand-mark">KV</span> KATARIA VERSE</div><div className="header-tag">TOOLS &amp; WORKFLOWS</div></div>
     <div className="scene" style={{opacity:Math.min(enter*1.6,exit),transform:`translateY(${(1-enter)*77-(1-exit)*54}px) scale(${.98+.02*enter})`}}>

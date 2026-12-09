@@ -47,7 +47,7 @@ def brighten_delivery(audio: np.ndarray) -> np.ndarray:
     rendered = subprocess.run([
         "ffmpeg", "-nostdin", "-v", "error",
         "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0",
-        "-af", "asetrate=25920,aresample=24000,atempo=0.925926",
+        "-af", "rubberband=pitch=1.04:formant=preserved:phase=laminar",
         "-f", "f32le", "pipe:1",
     ], input=audio.astype("<f4", copy=False).tobytes(), capture_output=True, check=True)
     return np.frombuffer(rendered.stdout, dtype="<f4")
@@ -102,7 +102,7 @@ def prepare(script_path: Path) -> None:
         mastered = Path(scratch) / "mastered.wav"
         subprocess.run([
             "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(audio_file),
-            "-af", "highpass=f=70,equalizer=f=240:t=q:w=0.9:g=-1.5,equalizer=f=2800:t=q:w=0.9:g=1.2,deesser=i=0.22:m=0.4:f=0.45,acompressor=threshold=0.16:ratio=1.8:attack=18:release=105,loudnorm=I=-15:TP=-1.8:LRA=7",
+            "-af", "highpass=f=70,equalizer=f=240:t=q:w=0.9:g=-1.5,equalizer=f=2600:t=q:w=0.9:g=1.8,deesser=i=0.22:m=0.4:f=0.45,acompressor=threshold=0.16:ratio=1.8:attack=18:release=105,loudnorm=I=-15:TP=-1.8:LRA=7",
             "-ar", "48000", str(mastered)
         ], check=True)
         verify_master(mastered, duration)
