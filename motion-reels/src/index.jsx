@@ -48,6 +48,32 @@ function CaptionStudio({scene, local, reveal, cue}) {
   }
 }
 
+function TrimStage({scene, local, reveal, cue}) {
+  const shot = (name, caption) => <div className="trim-shot"><Img src={staticFile("ffmpeg-demo/"+name+".png")}/><span>{caption}</span></div>;
+  const rail = <div className="trim-rail"><div className="trim-range"/><div className="trim-playhead" style={{left:`${Math.min(local/3,100)}%`}}/><div className="trim-scale"><span>0s</span><span>2s</span><span>5s</span><span>8s</span></div></div>;
+  switch (scene.demo) {
+    case 'source':
+    case 'plan':
+      return <Panel label="SOURCE.MP4  /  REAL INPUT" className="trim-panel">
+        <div className="trim-shots">{shot('source-start','In · 2 seconds')}{shot('source-end','Near out · 5 seconds')}</div>
+        <div style={reveal(scene.demo==='source'?cue(1):0)}>{rail}</div>
+      </Panel>;
+    case 'terminal':
+      return <Panel label="REAL FFMPEG RUN" className="trim-panel">
+        <div className="trim-terminal"><Img src={staticFile('ffmpeg-demo/terminal.png')}/></div>
+        <div className="trim-chips" style={reveal(cue(1))}><span>-ss 2　Start</span><span>-t 3　Duration</span></div>
+      </Panel>;
+    case 'result':
+      return <Panel label="TRIM.MP4  /  REAL OUTPUT" className="trim-panel">
+        {shot('trim-preview','Source timestamp burned into the test clip')}
+        <div className="trim-chips"><span>ffprobe　3.000000 s</span></div>
+      </Panel>;
+    case 'files':
+    case 'export':
+      return <Panel label="LOCAL FILES" className="trim-panel"><div className="trim-files"><div>source.mp4 <span>8s · original</span></div><div>trim.mp4 <span>3s · export</span></div></div></Panel>;
+  }
+}
+
 function Visual({scene, local}) {
   const cue = (i, fallback = 0) => (scene.captions[i]?.start ?? scene.start + fallback) - scene.start;
   const reveal = (n) => {
@@ -55,6 +81,8 @@ function Visual({scene, local}) {
     return {opacity:t,transform:`translateY(${(1-t)*36}px) scale(${.96+.04*t})`};
   };
   switch (scene.kind) {
+    case 'trim-demo':
+      return <TrimStage scene={scene} local={local} reveal={reveal} cue={cue}/>;
     case 'caption-demo':
       return <CaptionStudio scene={scene} local={local} reveal={reveal} cue={cue}/>;
     case 'hook':
@@ -140,7 +168,7 @@ function Reel({reel}) {
   const local=frame-scene.start;
   const enter=spring({frame:local,fps,config:{damping:19,stiffness:115,mass:1}});
   const exit=interpolate(scene.end-frame,[0,11],[0,1],{...clamp,easing:ease});
-  return <AbsoluteFill className={reel.presentation === "caption-studio" ? "reel caption-studio" : "reel"}>
+  return <AbsoluteFill className={`reel ${reel.presentation ?? ""}`}>
     <Backdrop frame={frame}/>
     <div className="header"><div className="brand"><span className="brand-mark">KV</span> KATARIA VERSE</div><div className="header-tag">TOOLS &amp; WORKFLOWS</div></div>
     <div className="scene" style={{opacity:Math.min(enter*1.6,exit),transform:`translateY(${(1-enter)*77-(1-exit)*54}px) scale(${.98+.02*enter})`}}>

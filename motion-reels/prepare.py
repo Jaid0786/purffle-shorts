@@ -42,17 +42,6 @@ def trim_edges(audio: np.ndarray) -> np.ndarray:
 
 
 
-def brighten_delivery(audio: np.ndarray) -> np.ndarray:
-    """Raise the voice register slightly while retaining its speaking pace."""
-    rendered = subprocess.run([
-        "ffmpeg", "-nostdin", "-v", "error",
-        "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0",
-        "-af", "rubberband=pitch=1.04:formant=preserved:phase=laminar",
-        "-f", "f32le", "pipe:1",
-    ], input=audio.astype("<f4", copy=False).tobytes(), capture_output=True, check=True)
-    return np.frombuffer(rendered.stdout, dtype="<f4")
-
-
 def verify_master(path: Path, expected_seconds: float) -> None:
     audio, rate = sf.read(path, dtype="float32")
     if (rate != 48_000 or not audio.size or not np.isfinite(audio).all()
@@ -84,7 +73,7 @@ def prepare(script_path: Path) -> None:
                 ]
                 if not spoken:
                     raise RuntimeError(f"No audio for {caption}")
-                audio = trim_edges(brighten_delivery(np.concatenate(spoken)))
+                audio = trim_edges(np.concatenate(spoken))
                 packet = RATE // FPS
                 length = ((len(audio) + RATE * pause_ms // 1000 + packet - 1) // packet) * packet
                 scene["captions"].append({

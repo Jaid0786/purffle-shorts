@@ -1,0 +1,6 @@
+$ ffmpeg -ss 2 -i source.mp4 -t 3 trim.mp4
+
+$ ffprobe -v error -show_entries format=duration trim.mp4
+[FORMAT]
+duration=3.000000
+[/FORMAT]

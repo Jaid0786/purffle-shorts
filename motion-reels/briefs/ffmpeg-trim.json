@@ -1,0 +1,130 @@
+{
+  "topic": "Trim a precise clip with FFmpeg",
+  "title": "FFmpeg से वीडियो का exact हिस्सा निकालो",
+  "description": "FFmpeg CLI से 8 सेकंड के वीडियो में से सेकंड 2 से 5 तक का हिस्सा निकालें।",
+  "hashtags": [
+    "#KatariaVerse",
+    "#HinglishTech",
+    "#Tutorial"
+  ],
+  "sources": [
+    "https://ffmpeg.org/ffmpeg.html"
+  ],
+  "editorial": {
+    "example": "source.mp4 (8 sec) → trim.mp4 (3 sec), original seconds 2 through 5",
+    "free_terms": "Local open-source FFmpeg CLI; no API used.",
+    "claims": [
+      {
+        "beat": "tool",
+        "statement": "FFmpeg processes local video files.",
+        "source": "https://ffmpeg.org/ffmpeg.html"
+      },
+      {
+        "beat": "method",
+        "statement": "Input -ss 2 seeks to 2 seconds; output -t 3 sets three seconds of output.",
+        "source": "https://ffmpeg.org/ffmpeg.html"
+      },
+      {
+        "beat": "terms",
+        "statement": "The command does not require an API key and writes a separate output file.",
+        "source": "https://ffmpeg.org/ffmpeg.html"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "trim-demo",
+      "beat": "hook",
+      "kicker": "CUT A CLIP",
+      "headline": "सिर्फ़ 3 सेकंड\nचाहिए?",
+      "demo": "source",
+      "speech": [
+        {
+          "text": "आठ सेकंड के वीडियो में से सिर्फ़ बीच का हिस्सा चाहिए?",
+          "caption": "आठ सेकंड के वीडियो में से सिर्फ़ बीच का हिस्सा चाहिए?"
+        },
+        {
+          "text": "चलो, दो से पाँच सेकंड वाला हिस्सा निकालते हैं।",
+          "caption": "चलो, 2 से 5 सेकंड वाला हिस्सा निकालते हैं।"
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "tool",
+      "kicker": "THE TOOL",
+      "headline": "FFmpeg",
+      "demo": "plan",
+      "speech": [
+        {
+          "text": "मैं इसके लिए एफ एफ एम पेग चला रहा हूँ। ये वीडियो फ़ाइल पर सीधे काम करता है।",
+          "caption": "मैं इसके लिए FFmpeg चला रहा हूँ। ये वीडियो file पर सीधे काम करता है।"
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "method",
+      "kicker": "RUN THE COMMAND",
+      "headline": "Start: 2s\nLength: 3s",
+      "demo": "terminal",
+      "speech": [
+        {
+          "text": "टर्मिनल में ये कमांड देखो। माइनस एस एस दो, मतलब दो सेकंड से शुरू करो।",
+          "caption": "Terminal में ये command देखो। -ss 2, मतलब 2 सेकंड से शुरू करो।"
+        },
+        {
+          "text": "माइनस टी तीन, मतलब आगे के तीन सेकंड लो।",
+          "caption": "-t 3, मतलब आगे के 3 सेकंड लो।"
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "result",
+      "kicker": "CHECK THE OUTPUT",
+      "headline": "तीन सेकंड।\nनई file।",
+      "demo": "result",
+      "speech": [
+        {
+          "text": "अब ट्रिम डॉट एम पी फ़ोर बन गई। यहाँ इसका टाइम देखो, पूरे तीन सेकंड।",
+          "caption": "अब trim.mp4 बन गई। यहाँ इसका time देखो, पूरे 3 सेकंड।"
+        },
+        {
+          "text": "और स्क्रीन पर पुरानी क्लिप का टाइमर दिख रहा है।",
+          "caption": "और स्क्रीन पर पुरानी clip का timer दिख रहा है।"
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "terms",
+      "kicker": "KEEP THE ORIGINAL",
+      "headline": "Source भी\nसुरक्षित है।",
+      "demo": "files",
+      "speech": [
+        {
+          "text": "नाम अलग रखा है, इसलिए ओरिजिनल फ़ाइल वहीं है। ये कमांड अपने कंप्यूटर पर चलती है।",
+          "caption": "नाम अलग रखा है, इसलिए original file वहीं है। ये command अपने कंप्यूटर पर चलती है।"
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "cta",
+      "kicker": "TRY IT",
+      "headline": "Start और length\nबदलकर देखो।",
+      "demo": "export",
+      "speech": [
+        {
+          "text": "अपनी क्लिप में स्टार्ट और लेंथ बदलो। काम आए तो कमांड सेव कर लो।",
+          "caption": "अपनी clip में start और length बदलो। काम आए तो command save कर लो।"
+        }
+      ]
+    }
+  ],
+  "trend_aliases": [
+    "ffmpeg"
+  ],
+  "presentation": "trim-stage"
+}

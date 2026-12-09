@@ -73,3 +73,31 @@ h1{letter-spacing:-3px;line-height:1.15}
 .studio-note,.studio-stack>div{border-radius:16px;background:#54427b88;padding:18px 24px;margin:14px 0 0;font-size:32px}
 .studio-code{font:29px/1.65 "Noto Sans Devanagari",monospace;color:#dcd0ff}
 .studio-stack del{color:#d5aec7}
+
+.trim-stage .backdrop{background:linear-gradient(160deg,#0e1228,#142f3d 49%,#090e20 82%)}
+.trim-stage .glow{top:220px;left:200px;background:radial-gradient(ellipse,#f09d5959,transparent 65%)}
+.trim-stage .grid{opacity:.62;background-size:45px 90px;transform:perspective(400px) rotateX(45deg) scale(1.6)}
+.trim-stage .ribbon{border-width:11px;border-color:#ffb96a82;box-shadow:0 0 60px #ff9c4d55}
+.trim-stage .orb{display:none}
+.trim-stage .kicker,.trim-stage .caption .active{color:#ffc291}
+.trim-stage .progress i{background:linear-gradient(90deg,#83e5e3,#ffc291)}
+.trim-panel{background:linear-gradient(150deg,#223648,#101826);border-color:#73c9cb95;color:#eefbff;box-shadow:0 40px 80px #050b1abb}
+.trim-panel .bar{background:#162330;color:#b0e4eb;height:60px;font-size:20px}
+.trim-panel .panel-body{padding:24px 28px 28px}
+.trim-shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.trim-shot{display:grid;gap:9px;text-align:center;color:#bed8dd;font-size:19px}
+.trim-shot img,.trim-terminal img{width:100%;border-radius:14px;display:block}
+.trim-rail{height:50px;border-radius:8px;background:#0b1422;position:relative;margin-top:30px;margin-bottom:32px}
+.trim-range{position:absolute;left:25%;width:37.5%;height:100%;border:2px solid #ffc291;border-radius:8px;background:#ffc29159}
+.trim-playhead{position:absolute;top:-8px;bottom:-8px;width:3px;background:#a3f4e6;box-shadow:0 0 14px #a3f4e6}
+.trim-scale{position:absolute;display:flex;justify-content:space-between;top:58px;width:100%;font:20px monospace;color:#bad9de}
+.trim-chips{margin-top:24px;display:flex;gap:16px;justify-content:center}
+.trim-chips span{border:1px solid #66b7b8;border-radius:10px;padding:10px 17px;background:#0d2837;color:#e4ffff;font:24px "DejaVu Sans Mono",monospace}
+.trim-files{display:grid;gap:18px}
+.trim-files>div{padding:20px;border-radius:13px;background:#253f4e;font-size:30px}
+.trim-files span{float:right;color:#ffbf90}
+.trim-scale span{position:absolute;transform:translateX(-50%)}
+.trim-scale span:nth-child(1){left:0;transform:none}
+.trim-scale span:nth-child(2){left:25%}
+.trim-scale span:nth-child(3){left:62.5%}
+.trim-scale span:nth-child(4){right:0;transform:none}
