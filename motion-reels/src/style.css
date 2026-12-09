@@ -33,3 +33,18 @@ h1{font-size:93px;line-height:1.02;letter-spacing:-6px;margin:0 0 52px;white-spa
 .progress{position:absolute;left:92px;right:115px;top:1660px;height:7px;background:#d3f6ee40;border-radius:99px}.progress i{display:block;height:100%;border-radius:99px;background:#aaf8dd}
 
 .step-list{display:grid;gap:16px}.step-list .destination{min-height:100px}.step-list .dim{overflow-wrap:anywhere}
+
+/* Match the brand palette while keeping the existing composition and cards. */
+.reel{font-family:"Noto Sans Devanagari","DejaVu Sans",Arial,sans-serif}
+.backdrop{background:radial-gradient(ellipse at 30% 37%,#254a7e 0%,#122542 44%,#080f1d 86%)}
+.glow{background:radial-gradient(ellipse,#6eb6ff47,transparent 68%)}
+.ribbon{border-color:#89bfff44;box-shadow:0 15px 0 #0a1834b8,inset 0 4px 15px #dcecff70,0 4px 13px #74b7ff66}
+.brand-mark{background:#b9d9ff;color:#0b2443;font-size:24px}
+.kicker,.caption .active{color:#b1d5ff}
+.progress i{background:#91beff}
+.panel{background:linear-gradient(140deg,#edf4fbed,#d1e0f2ec);border-color:#d7e8ffb0}
+.terminal{background:linear-gradient(155deg,#142c49,#101b2e)}
+.terminal .bar{background:#233c59}
+.terminal-line{font-size:29px}
+.caption{font-size:48px;padding:22px 30px;top:1410px}
+h1{letter-spacing:-3px;line-height:1.15}

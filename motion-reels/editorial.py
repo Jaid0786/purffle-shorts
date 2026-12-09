@@ -1,10 +1,11 @@
 """Editorial contract shared by reel drafts and the render pipeline."""
+import re
 from urllib.parse import urlsplit
 
 BEATS = ("hook", "tool", "method", "result", "terms", "cta")
 PACING = {
-    "hook": (1.13, 115), "tool": (1.10, 105), "method": (1.06, 105),
-    "result": (1.10, 85), "terms": (1.08, 110), "cta": (1.12, 100),
+    "hook": (1.04, 160), "tool": (1.02, 145), "method": (1.00, 145),
+    "result": (1.03, 130), "terms": (1.02, 145), "cta": (1.02, 135),
 }
 PRONUNCIATION = {
     "MarkItDown": "मार्क इट डाउन", "PDF": "पी डी एफ", "DOCX": "डॉक एक्स",
@@ -12,14 +13,32 @@ PRONUNCIATION = {
     "AI": "ए आई", "Markdown": "मार्कडाउन", "GitHub": "गिटहब",
     "CLI": "सी एल आई", "Python": "पाइथन", "JSON": "जे सॉन",
 }
+CAPTION_TERMS = {
+    **{pronunciation: term for term, pronunciation in PRONUNCIATION.items()},
+    "माइक्रोसॉफ्ट": "Microsoft", "व्हिस्पर": "Whisper", "ओलामा": "Ollama",
+    "हैंड ब्रेक": "HandBrake", "एफ एफ एम पेग": "FFmpeg",
+    "वर्ड": "Word", "पावरपॉइंट": "PowerPoint", "एम डी": "MD",
+}
+CAPTION_PATTERN = re.compile(r"(?<!\w)(?:" + "|".join(
+    map(re.escape, sorted(CAPTION_TERMS, key=len, reverse=True))
+) + r")(?!\w)")
+
+
+def display_caption(text: str, authored: str) -> str:
+    """Prefer edited Hindi captions and preserve old English-only dialogue."""
+    if re.search(r"[\u0900-\u097f]", authored) or not re.search(r"[\u0900-\u097f]", text):
+        return authored
+    return CAPTION_PATTERN.sub(lambda match: CAPTION_TERMS[match.group()], text)
+
+
 EDITORIAL_PROMPT = """Write an original Hindi/Hinglish Indian tech creator reel
 around one real viewer problem and one practical example. Use these six beats in
 order: hook, tool, method, result, terms, cta. Use a question or a visible
 problem upfront. Name the tool, demonstrate the exact steps and specific output,
 then explain the verified free terms or limits. Finish with a natural action
-tied to the demo. Aim for 100–125 spoken words. Write spoken Hindi in Devanagari
-and pronunciation-friendly technical terms; keep exact commands, filenames and
-tool names in Roman captions and UI text. Use short conversational clauses,
+tied to the demo. Aim for 85–108 spoken words. Keep the delivery warm, calm and practical. Each short caption must match the spoken phrase. Write spoken Hindi in Devanagari
+and pronunciation-friendly technical terms; write caption Hindi in Devanagari. Keep exact commands, filenames and
+tool names in their original English spelling. Use short conversational clauses,
 meaningful punctuation, and no filler, hype, unsupported metrics or claims.
 Use only the supplied verified facts. If facts conflict or free terms are
 unclear, do not claim the tool is free. Return the provided JSON shape only."""
