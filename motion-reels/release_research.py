@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 UPSTREAMS = {
@@ -33,6 +34,43 @@ def find_releases(repo: str) -> list[dict]:
     if not isinstance(value, list):
         raise ValueError("Unexpected GitHub releases response")
     return value
+
+
+def discussion_evidence(repo: str, now: datetime) -> dict[str, dict]:
+    """Find recent engagement on URLs that can be matched to official releases."""
+    cutoff = int((now - timedelta(days=14)).timestamp())
+    query = urlencode({
+        "query": f"https://github.com/{repo}/releases/tag/",
+        "restrictSearchableAttributes": "url",
+        "tags": "story",
+        "numericFilters": f"created_at_i>{cutoff},points>=10",
+        "hitsPerPage": 30,
+    })
+    request = Request(f"https://hn.algolia.com/api/v1/search?{query}",
+                      headers={"User-Agent": "KatariaVerseReview/1.0"})
+    with urlopen(request, timeout=6) as response:
+        payload = json.loads(response.read(512_000))
+    evidence = {}
+    if not isinstance(payload, dict):
+        raise ValueError("Unexpected discussion search response")
+    for row in payload.get("hits", []):
+        if not isinstance(row, dict):
+            continue
+        url, story_id, points = row.get("url"), row.get("objectID"), row.get("points")
+        created = row.get("created_at_i")
+        if (not isinstance(url, str) or not isinstance(story_id, str)
+                or not story_id.isascii() or not story_id.isdigit()
+                or not isinstance(points, int) or points < 10
+                or not isinstance(created, int) or not cutoff < created <= int(now.timestamp())):
+            continue
+        previous = evidence.get(url.casefold())
+        if previous is None or points > previous["points"]:
+            evidence[url.casefold()] = {
+                "source": f"https://news.ycombinator.com/item?id={story_id}",
+                "points": points,
+                "observed_at": now.isoformat(),
+            }
+    return evidence
 
 
 def release_brief(brief: dict, tool: str, tag: str, link: str, published: datetime) -> dict:
@@ -74,6 +112,12 @@ def collect(catalog: Path, output: Path, now: datetime) -> dict:
         except (OSError, ValueError) as error:
             report[repo] = type(error).__name__
             continue
+        try:
+            discussions = discussion_evidence(repo, now) if releases else {}
+            report[f"{repo}#discussion"] = "checked" if releases else "no_releases"
+        except (OSError, ValueError) as error:
+            discussions = {}
+            report[f"{repo}#discussion"] = type(error).__name__
         count = 0
         for release in releases:
             if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
@@ -86,12 +130,14 @@ def collect(catalog: Path, output: Path, now: datetime) -> dict:
                 continue
             try:
                 published = datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
-                if not now - timedelta(days=120) <= published <= now:
+                if not now - timedelta(days=45) <= published <= now:
                     continue
                 rid = int(release["id"])
             except (AttributeError, KeyError, TypeError, ValueError):
                 continue
             candidate = release_brief(original, tool, tag, link, published)
+            if (discussion := discussions.get(link.casefold())) is not None:
+                candidate["discussion_evidence"] = discussion
             (output / f"{tool}-release-{rid}.json").write_text(json.dumps(candidate, ensure_ascii=False) + "\n")
             count += 1
         report[repo] = count

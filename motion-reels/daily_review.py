@@ -79,7 +79,9 @@ def plan(catalog: Path, out: Path, day: date, trends: list[dict], status: str,
         if topic_id not in previous_topics and script_digest(brief) not in previous_scripts:
             release = brief.get("release_evidence", {})
             group = release.get("repo", path.stem).split("/")[-1].casefold()
-            ranked.append((not bool(matches), not bool(release), path.name, group, brief))
+            discussion = brief.get("discussion_evidence", {})
+            ranked.append((not bool(matches), not bool(discussion), not bool(release),
+                           -discussion.get("points", 0), path.name, group, brief))
     if len(ranked) < 5:
         raise ValueError(f"Only {len(ranked)} fresh verified briefs remain; 5 are required.")
     paths = []
@@ -87,9 +89,14 @@ def plan(catalog: Path, out: Path, day: date, trends: list[dict], status: str,
     target.mkdir(exist_ok=True)
     chosen = []
     seen_groups, seen_scripts, seen_topics = set(), set(), set()
-    ordered = sorted(ranked, key=lambda item: (*item[:2], -int(item[4].get("release_evidence", {}).get("published_at", "0").replace("-", "")), item[2]))
+    def rank(item):
+        brief = item[-1]
+        release_date = brief.get("release_evidence", {}).get("published_at", "0")
+        return (*item[:4], -int(release_date.replace("-", "")), item[4])
+
+    ordered = sorted(ranked, key=rank)
     for unique_tools in (True, False):
-        for _, _, filename, group, brief in ordered:
+        for _, _, _, _, filename, group, brief in ordered:
             digest = script_digest(brief)
             topic = normalized_topic(brief["topic"])
             if len(chosen) == 5:
@@ -111,6 +118,7 @@ def plan(catalog: Path, out: Path, day: date, trends: list[dict], status: str,
         "feed": TREND_FEED, "status": status, "topics_observed": len(trends),
         "release_sources": upstream or {},
         "trend_matches": sum(bool(json.loads(p.read_text())["trend_evidence"]) for p in paths),
+        "discussion_matches": sum(bool(brief.get("discussion_evidence")) for _, brief in chosen),
         "briefs": [path.name for path in paths],
     }, indent=2) + "\n")
     return paths

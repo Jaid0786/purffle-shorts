@@ -126,7 +126,12 @@ The cron-job.org request configuration is:
 
 The first eligible slot freezes five choices made from Google Trends India
 matches and public release metadata from the allowlisted official GitHub
-projects. Release variants name their upstream release and pair it with the
+projects. Releases must be at most 45 days old. The planner also checks
+recent Hacker News discussion through Algolia and only counts a discussion if
+its submitted URL exactly matches the official release. A release alone is a
+news signal, while a Google Trends India match or a qualifying discussion is
+separate evidence of interest. Unavailable sources are recorded per feed.
+Release variants name their upstream release and pair it with the
 existing source-verified demo. They do not claim release-note features.
 Unmatched topics remain evergreen. If fewer than five distinct source-backed
 candidates are available, stop and surface the shortage.
