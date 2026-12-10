@@ -13,7 +13,6 @@ from urllib.request import Request, build_opener
 from uuid import uuid4
 
 from meta_publish import Account, NoRedirect, publish_facebook, publish_instagram
-from publishing_state import SLOT_HOURS
 from youtube_check import request_json, verify
 from youtube_private_test import UPLOAD_URL
 
@@ -150,10 +149,11 @@ def run_platform(platform, output, state, topic, env):
 def run(output, state, day, hour, env):
     if env.get("KV_PUBLIC_PUBLISH_ENABLED") != "true":
         raise SystemExit("Public publishing disabled.")
+    from publishing_state import IST, SLOT_HOURS
+
     local_hour = int(hour)
     if local_hour not in SLOT_HOURS:
         raise SystemExit("Invalid IST slot.")
-    from publishing_state import IST
     now = datetime.now(IST)
     if now.date() != day or now.hour != local_hour:
         raise SystemExit("The IST slot closed before publishing.")

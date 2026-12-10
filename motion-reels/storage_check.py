@@ -45,6 +45,6 @@ def verify(env):
 if __name__ == "__main__":
     try:
         verify(os.environ)
-    except RuntimeError as exc:
+    except (RuntimeError, ValueError) as exc:
         raise SystemExit(str(exc)) from None
     print("Private storage upload, signed download, access gate and cleanup verified.")
