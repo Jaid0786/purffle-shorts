@@ -13,7 +13,7 @@ import soundfile as sf
 import torch
 from kokoro import KPipeline
 
-from editorial import PACING, PRONUNCIATION, display_caption, speech_parts, validate_brief
+from editorial import PACING, PRONUNCIATION, speech_parts, validate_brief
 
 ROOT = Path(__file__).resolve().parent
 FPS = 30
@@ -77,7 +77,7 @@ def prepare(script_path: Path) -> None:
                 packet = RATE // FPS
                 length = ((len(audio) + RATE * pause_ms // 1000 + packet - 1) // packet) * packet
                 scene["captions"].append({
-                    "text": display_caption(text, caption), "start": cursor // packet,
+                    "text": caption, "start": cursor // packet,
                     "end": (cursor + len(audio) + packet - 1) // packet,
                 })
                 samples.append(np.pad(audio, (0, length - len(audio))))

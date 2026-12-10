@@ -17,7 +17,8 @@ VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 
 def upload_private(video: Path, env, *,
                    title="KATARIA VERSE private upload test",
-                   description="Private API verification of the MarkItDown tutorial."):
+                   description="Private API verification of the MarkItDown tutorial.",
+                   tags=None, cover=None):
     if not video.is_file() or video.suffix.lower() != ".mp4":
         raise SystemExit("A local MP4 is required.")
     if not 0 < video.stat().st_size <= 40_000_000:
@@ -28,6 +29,8 @@ def upload_private(video: Path, env, *,
                     "categoryId": "28"},
         "status": {"privacyStatus": "private"},
     }
+    if tags:
+        metadata["snippet"]["tags"] = tags
     boundary = uuid4().hex
     separator = f"--{boundary}\r\n".encode()
     body = (separator + b"Content-Type: application/json; charset=UTF-8\r\n\r\n"
@@ -53,6 +56,24 @@ def upload_private(video: Path, env, *,
     if (len(items) != 1 or items[0].get("snippet", {}).get("channelId") != channel_id
             or items[0].get("status", {}).get("privacyStatus") != "private"):
         raise SystemExit(f"Could not confirm channel and private status for test video {video_id}.")
+    snippet = items[0]["snippet"]
+    if (snippet.get("title") != title or snippet.get("description") != description
+            or (tags and set(snippet.get("tags", [])) != set(tags))):
+        raise SystemExit("Video uploaded as private, but YouTube metadata differs.")
+    if cover is not None:
+        query = urlencode({"videoId": video_id, "uploadType": "media"})
+        try:
+            result = request_json(Request(
+                f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?{query}",
+                data=cover.read_bytes(), headers={**auth, "Content-Type": "image/jpeg"},
+            ), "Set YouTube Short cover")
+        except SystemExit:
+            print("YouTube did not accept the custom cover. A cover frame is in the video at 1.5 seconds.")
+        else:
+            if result.get("items"):
+                print("YouTube accepted the custom cover.")
+            else:
+                print("Custom cover status unconfirmed. A cover frame is in the video at 1.5 seconds.")
     return video_id
 
 

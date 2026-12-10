@@ -1,0 +1,140 @@
+{
+  "topic": "Trim a precise clip with FFmpeg",
+  "title": "FFmpeg se Video Trim Kaise Kare | 3-Second Clip #Shorts",
+  "description": "FFmpeg se video ka exact hissa trim karna seekho. Is Hinglish tutorial mein 8-second source.mp4 se 00:02 par shuru hone wali 3-second clip nikalte hain. Original file alag rehti hai.\n\nCommand: ffmpeg -ss 2 -i source.mp4 -t 3 trim.mp4\n\nCommand save karo aur apni clip par try karo.\n\n#FFmpeg #VideoEditing #HinglishTech #KatariaVerse #Shorts",
+  "hashtags": [
+    "#KatariaVerse",
+    "#HinglishTech",
+    "#Tutorial"
+  ],
+  "sources": [
+    "https://ffmpeg.org/ffmpeg.html"
+  ],
+  "editorial": {
+    "example": "source.mp4 (8 sec) → trim.mp4 (3 sec), original seconds 2 through 5",
+    "free_terms": "Local open-source FFmpeg CLI; no API used.",
+    "claims": [
+      {
+        "beat": "tool",
+        "statement": "FFmpeg processes local video files.",
+        "source": "https://ffmpeg.org/ffmpeg.html"
+      },
+      {
+        "beat": "method",
+        "statement": "Input -ss 2 seeks to 2 seconds; output -t 3 sets three seconds of output.",
+        "source": "https://ffmpeg.org/ffmpeg.html"
+      },
+      {
+        "beat": "terms",
+        "statement": "The command does not require an API key and writes a separate output file.",
+        "source": "https://ffmpeg.org/ffmpeg.html"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "trim-demo",
+      "beat": "hook",
+      "kicker": "CUT A CLIP",
+      "headline": "Sirf 3 seconds\nchahiye?",
+      "demo": "source",
+      "speech": [
+        {
+          "text": "आठ सेकंड के वीडियो में से सिर्फ़ बीच का हिस्सा चाहिए?",
+          "caption": "8 second ke video mein se sirf beech ka hissa chahiye?"
+        },
+        {
+          "text": "चलो, दो से पाँच सेकंड वाला हिस्सा निकालते हैं।",
+          "caption": "Chalo, 2 se 5 second wala hissa nikaalte hain."
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "tool",
+      "kicker": "THE TOOL",
+      "headline": "FFmpeg",
+      "demo": "plan",
+      "speech": [
+        {
+          "text": "मैं इसके लिए एफ एफ एम पेग चला रहा हूँ। ये वीडियो फ़ाइल पर सीधे काम करता है।",
+          "caption": "Main iske liye FFmpeg chala raha hoon. Ye video file par seedha kaam karta hai."
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "method",
+      "kicker": "RUN THE COMMAND",
+      "headline": "Start: 2s\nLength: 3s",
+      "demo": "terminal",
+      "speech": [
+        {
+          "text": "टर्मिनल में ये कमांड देखो। माइनस एस एस दो, मतलब दो सेकंड से शुरू करो।",
+          "caption": "Terminal mein ye command dekho. -ss 2 matlab 2 second se shuru karo."
+        },
+        {
+          "text": "माइनस टी तीन, मतलब आगे के तीन सेकंड लो।",
+          "caption": "-t 3 matlab aage ke 3 second lo."
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "result",
+      "kicker": "CHECK THE OUTPUT",
+      "headline": "3 seconds.\nNayi file.",
+      "demo": "result",
+      "speech": [
+        {
+          "text": "अब ट्रिम डॉट एम पी फ़ोर बन गई। यहाँ इसका टाइम देखो, पूरे तीन सेकंड।",
+          "caption": "Ab trim.mp4 ban gayi. Yahan iska time dekho, poore 3 second."
+        },
+        {
+          "text": "और स्क्रीन पर पुरानी क्लिप का टाइमर दिख रहा है।",
+          "caption": "Aur screen par purani clip ka timer dikh raha hai."
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "terms",
+      "kicker": "KEEP THE ORIGINAL",
+      "headline": "Original file\nsafe hai.",
+      "demo": "files",
+      "speech": [
+        {
+          "text": "नाम अलग रखा है, इसलिए ओरिजिनल फ़ाइल वहीं है। ये कमांड अपने कंप्यूटर पर चलती है।",
+          "caption": "Naam alag rakha hai, isliye original file wahin hai. Ye command apne computer par chalti hai."
+        }
+      ]
+    },
+    {
+      "kind": "trim-demo",
+      "beat": "cta",
+      "kicker": "TRY IT",
+      "headline": "Start aur length\nbadalkar dekho.",
+      "demo": "export",
+      "speech": [
+        {
+          "text": "अपनी क्लिप में स्टार्ट और लेंथ बदलो। काम आए तो कमांड सेव कर लो।",
+          "caption": "Apni clip mein start aur length badlo. Kaam aaye to command save kar lo."
+        }
+      ]
+    }
+  ],
+  "trend_aliases": [
+    "ffmpeg"
+  ],
+  "presentation": "trim-stage",
+  "youtube_tags": [
+    "FFmpeg",
+    "FFmpeg Hindi",
+    "FFmpeg tutorial",
+    "video trim kaise kare",
+    "FFmpeg trim video",
+    "video editing",
+    "Hinglish tech",
+    "Kataria Verse"
+  ]
+}

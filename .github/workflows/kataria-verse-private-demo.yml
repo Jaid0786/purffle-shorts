@@ -23,12 +23,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/kataria-review-runtime
-      - name: Render and validate the HandBrake demo
+      - name: Render and validate the FFmpeg demo
         working-directory: motion-reels
         run: |
-          python prepare.py review/handbrake-short.json
+          python prepare.py review/ffmpeg-roman-short.json
+          python -c 'import json,re; d=json.load(open("src/timeline.json")); assert all(not re.search(r"[\u0900-\u097f]", c["text"]) for s in d["scenes"] for c in s["captions"])'
           npm run render -- --concurrency=4
           ffmpeg -v error -xerror -i out/motion-reel.mp4 -f null -
+          ffmpeg -v error -ss 1.5 -i out/motion-reel.mp4 -frames:v 1 -q:v 3 out/cover.jpg
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x out/cover.jpg)" = 1080x1920
           ffprobe -v error -show_entries stream=codec_name,width,height:format=duration -of compact out/motion-reel.mp4
       - name: Verify channel, upload once as private, and confirm visibility
         env:
@@ -39,15 +42,19 @@ jobs:
         working-directory: motion-reels
         run: |
           python3 - <<'PY'
+          import json
           import os
           from pathlib import Path
           from youtube_private_test import upload_private
 
+          brief = json.loads(Path('review/ffmpeg-roman-short.json').read_text())
           try:
-              upload_private(Path('out/motion-reel.mp4'), os.environ,
-                             title='KATARIA VERSE | HandBrake review copy (Private Demo)',
-                             description='Private approval sample. A Hindi/Hinglish HandBrake review-copy tutorial.')
+              upload_private(
+                  Path('out/motion-reel.mp4'), os.environ, title=brief["title"],
+                  description=brief["description"], tags=brief["youtube_tags"],
+                  cover=Path('out/cover.jpg'),
+              )
           except SystemExit:
               raise SystemExit('Private upload could not be verified. Check YouTube Studio before retrying.') from None
-          print('Dedicated channel, uploaded video, and private visibility verified.')
+          print('Dedicated channel, uploaded video, private visibility, title, description, and tags verified.')
           PY
