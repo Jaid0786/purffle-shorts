@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/kataria-review-runtime
-      - name: Render and validate the FFmpeg demo
+      - name: Render and validate video and cover
         working-directory: motion-reels
         run: |
           python prepare.py review/ffmpeg-roman-short.json

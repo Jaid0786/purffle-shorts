@@ -53,6 +53,7 @@ expected_tags = {tag.casefold().strip() for tag in brief["youtube_tags"]}
 tags_ok = expected_tags <= actual_tags
 hashtags_ok = all(tag in snippet["description"] for tag in brief["description"].splitlines()[-1].split())
 print(f"YouTube metadata verified: title={title_ok}, description={description_ok}, tags={tags_ok}, hashtags={hashtags_ok}.")
+if cover.is_file():
     query = urlencode({"videoId": video_id, "uploadType": "media"})
     try:
         result = request_json(Request(
