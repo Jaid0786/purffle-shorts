@@ -43,7 +43,19 @@ class Storage:
                 return json.loads(response.read(65536) or b"{}")
         except HTTPError as exc:
             operation = "sign" if endpoint.startswith("/object/sign/") else method.lower()
-            raise RuntimeError(f"Supabase storage {operation} failed (HTTP {exc.code}).") from None
+            try:
+                error = json.loads(exc.read(4096))
+                category = " ".join(str(error.get(key, "")) for key in ("error", "message")).lower()
+            except (OSError, ValueError, AttributeError):
+                category = ""
+            hint = next((label for term, label in [
+                ("row-level security", "bucket access denied by RLS"),
+                ("invalid api key", "invalid API key"), ("jwt", "invalid or expired JWT"),
+                ("mime", "MIME type rejected"), ("bucket not found", "bucket not found"),
+                ("invalid request", "invalid request"), ("duplicate", "duplicate object"),
+                ("content", "request content rejected"),
+            ] if term in category), "unclassified provider error")
+            raise RuntimeError(f"Supabase storage {operation} failed (HTTP {exc.code}, {hint}).") from None
         except (OSError, ValueError):
             raise RuntimeError("Supabase storage network or response error.") from None
 
