@@ -54,7 +54,7 @@ def verify_video(path: Path) -> None:
     audio = next((s for s in probe["streams"] if s["codec_type"] == "audio"), {})
     duration = float(probe["format"]["duration"])
     if ((video.get("width"), video.get("height"), video.get("r_frame_rate"))
-            != (1080, 1920, "30/1") or audio.get("codec_name") != "aac"
+            != (1080, 1920, "30/1") or video.get("codec_name") != "h264" or audio.get("codec_name") != "aac"
             or not 30 <= duration <= 60.1):
         raise ValueError(f"Unexpected video format or duration: {path}")
 
@@ -91,6 +91,8 @@ def render_batch(paths: list[Path], destination: Path, day: date, slot: int | No
                     print("Render failed; retrying once.", flush=True)
                     time.sleep(5)
             verify_video(temporary)
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(temporary),
+                            "-f", "null", "-"], check=True, timeout=90)
             write_assets(json.loads(path.read_text()), destination / topic_id)
             receipt.write_text(brief_hash + "\n")
             temporary.replace(video)
@@ -109,3 +111,4 @@ if __name__ == "__main__":
     parser.add_argument("--date", type=date.fromisoformat, default=datetime.now(IST).date())
     args = parser.parse_args()
     render_batch(args.briefs, args.output.resolve(), args.date)
+

@@ -1,3 +1,4 @@
+import {PremiumStory} from './PremiumStory';
 import React from 'react';
 import {AbsoluteFill, Composition, Easing, Img, interpolate, registerRoot, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Audio} from '@remotion/media';
@@ -167,6 +168,10 @@ function Captions({scene,frame}) {
 }
 
 function Reel({reel}) {
+  return reel.presentation === 'premium-story' ? <PremiumStory timeline={reel}/> : <ClassicReel reel={reel}/>;
+}
+
+function ClassicReel({reel}) {
   const frame=useCurrentFrame();
   const {durationInFrames}=useVideoConfig();
   const scene=reel.scenes.find(s=>s.start<=frame&&frame<s.end) ?? reel.scenes[0];
@@ -189,3 +194,4 @@ function Reel({reel}) {
 
 registerRoot(()=> <Composition id="MotionReel" component={Reel} width={1080} height={1920}
   fps={fps} durationInFrames={data.scenes.at(-1).end} defaultProps={{reel:data}}/>);
+

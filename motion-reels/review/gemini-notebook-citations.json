@@ -1,0 +1,121 @@
+{
+  "topic": "Gemini Notebook — check PDF citations",
+  "title": "Gemini Notebook Mein PDF Citations Kaise Check Karein",
+  "description": "PDF upload karo, ek focused sawaal pucho aur citation khol kar original text verify karo. Event Guide ek fictional example hai. Basic access ki usage limits hain.",
+  "hashtags": [
+    "#GeminiNotebook",
+    "#NotebookLM",
+    "#AITools",
+    "#HinglishTech",
+    "#KatariaVerse"
+  ],
+  "sources": [
+    "https://support.google.com/gemininotebook/answer/16179559?hl=en",
+    "https://support.google.com/gemininotebook/answer/17670842",
+    "https://workspace.google.com/products/gemini-notebook/"
+  ],
+  "presentation": "premium-story",
+  "voice": "hm_omega",
+  "source_type": "illustrative demonstration",
+  "scenes": [
+    {
+      "kind": "premium-demo",
+      "beat": "hook",
+      "kicker": "THE PROBLEM",
+      "headline": "AI का जवाब सही है?",
+      "visual": "question",
+      "speech": [
+        {
+          "text": "पी डी एफ का जवाब मिल गया। पर ये बात लिखी कहाँ है?",
+          "caption": "PDF का जवाब मिला।\nपर लिखा कहाँ है?"
+        },
+        {
+          "text": "जेमिनाइ नोटबुक में इसका सीधा तरीका है।",
+          "caption": "Gemini Notebook में\nइसका तरीका है।"
+        }
+      ]
+    },
+    {
+      "kind": "premium-demo",
+      "beat": "tool",
+      "kicker": "ADD A SOURCE",
+      "headline": "पहले PDF जोड़ो",
+      "visual": "ingest",
+      "speech": [
+        {
+          "text": "नई नोटबुक खोलो। ऐड सोर्सेज़ से अपनी पी डी एफ डालो।",
+          "caption": "Add sources से\nअपनी PDF डालो।"
+        },
+        {
+          "text": "मैंने उदाहरण के लिए एक छोटी इवेंट गाइड ली है।",
+          "caption": "उदाहरण: एक छोटी\nEvent Guide।"
+        }
+      ]
+    },
+    {
+      "kind": "premium-demo",
+      "beat": "method",
+      "kicker": "ASK A SPECIFIC QUESTION",
+      "headline": "एक सवाल पूछो",
+      "visual": "chat",
+      "speech": [
+        {
+          "text": "चैट में पूछो, रजिस्ट्रेशन कब बंद होगा?",
+          "caption": "Chat में पूछो:\nRegistration कब बंद होगा?"
+        },
+        {
+          "text": "इस उदाहरण में जवाब है, शुक्रवार शाम पाँच बजे।",
+          "caption": "शुक्रवार,\nशाम 5 बजे।"
+        }
+      ]
+    },
+    {
+      "kind": "premium-demo",
+      "beat": "result",
+      "kicker": "FOLLOW THE CITATION",
+      "headline": "जवाब से सोर्स तक",
+      "visual": "inspect",
+      "speech": [
+        {
+          "text": "जवाब के साथ जो नंबर है, उस पर क्लिक करो।",
+          "caption": "जवाब के साथ\nCitation पर क्लिक करो।"
+        },
+        {
+          "text": "वहीं सोर्स की लाइन खुलेगी। तारीख और समय खुद मिलाओ।",
+          "caption": "सोर्स की लाइन में\nतारीख और समय मिलाओ।"
+        }
+      ]
+    },
+    {
+      "kind": "premium-demo",
+      "beat": "cta",
+      "kicker": "TRY IT",
+      "headline": "अगली PDF पर आज़माओ",
+      "visual": "recap",
+      "speech": [
+        {
+          "text": "बेसिक वर्ज़न मुफ़्त है, लेकिन इस्तेमाल की लिमिट है।",
+          "caption": "Basic version मुफ़्त है।\nUsage limits हैं।"
+        },
+        {
+          "text": "अगली पी डी एफ में, जवाब के साथ सोर्स भी चेक करना।",
+          "caption": "अगली PDF में\nसोर्स भी चेक करना।"
+        }
+      ]
+    }
+  ],
+  "verified_claims": [
+    {
+      "claim": "Chat can ground replies in uploaded sources and expose cited text.",
+      "source": "https://support.google.com/gemininotebook/answer/16179559?hl=en"
+    },
+    {
+      "claim": "PDF is a supported source.",
+      "source": "https://workspace.google.com/products/gemini-notebook/"
+    },
+    {
+      "claim": "Basic usage has limits.",
+      "source": "https://support.google.com/gemininotebook/answer/17670842"
+    }
+  ]
+}

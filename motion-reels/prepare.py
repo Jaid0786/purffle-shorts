@@ -13,6 +13,7 @@ import soundfile as sf
 import torch
 from kokoro import KPipeline
 
+from premium_audio import master_premium, validate_premium
 from editorial import PACING, PRONUNCIATION, speech_parts, validate_brief
 
 ROOT = Path(__file__).resolve().parent
@@ -56,6 +57,8 @@ def prepare(script_path: Path) -> None:
     torch.set_num_threads(2)
     data = json.loads(script_path.read_text())
     validate_brief(data)
+    if data.get('presentation') == 'premium-story':
+        validate_premium(data)
     voice = KPipeline(lang_code="h", repo_id="hexgrad/Kokoro-82M", device="cpu")
     samples = []
     cursor = 0
@@ -89,11 +92,14 @@ def prepare(script_path: Path) -> None:
         audio_file = Path(scratch) / "raw.wav"
         sf.write(audio_file, np.concatenate(samples), RATE)
         mastered = Path(scratch) / "mastered.wav"
-        subprocess.run([
-            "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(audio_file),
-            "-af", "highpass=f=70,equalizer=f=240:t=q:w=0.9:g=-1.5,equalizer=f=2600:t=q:w=0.9:g=1.8,deesser=i=0.22:m=0.4:f=0.45,acompressor=threshold=0.16:ratio=1.8:attack=18:release=105,loudnorm=I=-15:TP=-1.8:LRA=7",
-            "-ar", "48000", str(mastered)
-        ], check=True)
+        if data.get("presentation") == "premium-story":
+            master_premium(audio_file, mastered, data["scenes"], duration, FPS)
+        else:
+            subprocess.run([
+                "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(audio_file),
+                "-af", "highpass=f=70,equalizer=f=240:t=q:w=0.9:g=-1.5,equalizer=f=2600:t=q:w=0.9:g=1.8,deesser=i=0.22:m=0.4:f=0.45,acompressor=threshold=0.16:ratio=1.8:attack=18:release=105,loudnorm=I=-15:TP=-1.8:LRA=7",
+                "-ar", "48000", str(mastered)
+            ], check=True)
         verify_master(mastered, duration)
         mastered.replace(output)
     (ROOT / "src/timeline.json").write_text(json.dumps(data, ensure_ascii=False, indent=2))
@@ -103,3 +109,4 @@ def prepare(script_path: Path) -> None:
 if __name__ == "__main__":
     import sys
     prepare(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "script.json")
+
