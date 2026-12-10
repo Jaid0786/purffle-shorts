@@ -18,7 +18,7 @@ VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 def upload_private(video: Path, env, *,
                    title="KATARIA VERSE private upload test",
                    description="Private API verification of the MarkItDown tutorial.",
-                   tags=None, cover=None):
+                   tags=None, cover=None, options=None):
     if not video.is_file() or video.suffix.lower() != ".mp4":
         raise SystemExit("A local MP4 is required.")
     if not 0 < video.stat().st_size <= 40_000_000:
@@ -31,6 +31,10 @@ def upload_private(video: Path, env, *,
     }
     if tags:
         metadata["snippet"]["tags"] = tags
+    if options is not None:
+        from youtube_upload import policy_fields
+        metadata = policy_fields({**options, "title": title, "description": description,
+                                  "tags": tags or []}, "private")
     boundary = uuid4().hex
     separator = f"--{boundary}\r\n".encode()
     body = (separator + b"Content-Type: application/json; charset=UTF-8\r\n\r\n"
@@ -38,7 +42,7 @@ def upload_private(video: Path, env, *,
             + separator + b"Content-Type: video/mp4\r\n\r\n" + video.read_bytes()
             + f"\r\n--{boundary}--\r\n".encode())
     auth = {"Authorization": f"Bearer {token}"}
-    query = urlencode({"part": "snippet,status", "uploadType": "multipart"})
+    query = urlencode({"part": ",".join(metadata), "uploadType": "multipart", "notifySubscribers": "false"})
     try:
         uploaded = request_json(Request(
             f"{UPLOAD_URL}?{query}", data=body,
@@ -49,6 +53,8 @@ def upload_private(video: Path, env, *,
     video_id = uploaded.get("id")
     if not isinstance(video_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
         raise SystemExit("Upload response had no valid ID. Check YouTube Studio before retrying.")
+    if options is not None:
+        return video_id  # The upgrade verifies via bounded read-backs.
     query = urlencode({"id": video_id, "part": "snippet,status"})
     result = request_json(Request(f"{VIDEOS_URL}?{query}", headers=auth),
                           f"Confirm test video {video_id} in YouTube Studio")

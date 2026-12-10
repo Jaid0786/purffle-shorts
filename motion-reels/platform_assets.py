@@ -111,9 +111,16 @@ def cover(path: Path, platform: str, headline: str) -> None:
     image.save(path, quality=92, optimize=True)
 
 
-def write_assets(brief: dict, destination: Path) -> None:
+def write_assets(brief: dict, destination: Path, video: Path | None = None) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     payload = metadata(brief)
+    if video is not None:
+        from youtube_package import metadata as youtube_metadata, pack, embed_cover
+        youtube = youtube_metadata(brief)
+        pack(video, destination / "youtube-cover.jpg", youtube)
+        youtube["cover_frame_seconds"] = embed_cover(video, destination / "youtube-cover.jpg")
+        youtube["cover_file"] = "youtube-cover.jpg"
+        payload["youtube"] = youtube
     headlines = {
         "youtube": brief.get("cover_title", brief["title"]),
         "instagram": brief.get("cover_hook", brief["scenes"][0]["headline"].replace("\n", " ")),
@@ -121,7 +128,8 @@ def write_assets(brief: dict, destination: Path) -> None:
     }
     for platform in PLATFORMS:
         filename = f"{platform}-cover.jpg"
-        cover(destination / filename, platform, headlines[platform])
+        if video is None or platform != "youtube":
+            cover(destination / filename, platform, headlines[platform])
         payload[platform]["cover_file"] = filename
     (destination / "metadata.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n"

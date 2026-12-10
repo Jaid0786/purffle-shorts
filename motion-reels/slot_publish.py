@@ -16,6 +16,8 @@ from uuid import uuid4
 from meta_publish import Account, NoRedirect, publish_facebook, publish_instagram
 from youtube_check import request_json, verify
 from youtube_private_test import UPLOAD_URL
+from youtube_package import probe, validate
+from youtube_upload import YouTube, policy_fields
 
 
 class Storage:
@@ -82,22 +84,18 @@ def publish_youtube(token, channel_id, video, metadata):
     if not 0 < video.stat().st_size <= 40_000_000:
         raise ValueError("YouTube slot MP4 exceeds the configured upload size limit.")
     boundary = uuid4().hex
-    status = {"privacyStatus": "public"}
-    snippet = {"title": metadata["title"], "description": metadata["description"],
-               "tags": metadata["tags"], "categoryId": "28"}
+    fields = policy_fields(metadata, "public")
     body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode()
-            + json.dumps({"snippet": snippet, "status": status}).encode()
+            + json.dumps(fields).encode()
             + f"\r\n--{boundary}\r\nContent-Type: video/mp4\r\n\r\n".encode()
             + video.read_bytes() + f"\r\n--{boundary}--\r\n".encode())
-    query = urlencode({"part": "snippet,status", "uploadType": "multipart"})
+    query = urlencode({"part": ",".join(fields), "uploadType": "multipart"})
     result = request_json(Request(f"{UPLOAD_URL}?{query}", data=body, headers={
         "Authorization": f"Bearer {token}", "Content-Type": f"multipart/related; boundary={boundary}",
     }), "YouTube slot upload")
     identifier = result.get("id", "")
-    if (not re.fullmatch(r"[A-Za-z0-9_-]{11}", identifier)
-            or result.get("snippet", {}).get("channelId") != channel_id
-            or result.get("status", {}).get("privacyStatus") != "public"):
-        raise RuntimeError("YouTube did not confirm public visibility and the configured channel.")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", identifier):
+        raise RuntimeError("YouTube did not return a valid video ID. Reconcile before retrying.")
     return identifier
 
 
@@ -112,7 +110,7 @@ def save_receipt(state, path, receipt):
     subprocess.run([*git, "push", "origin", "HEAD:refs/heads/kv-render-state"], check=True)
 
 
-def run_platform(platform, output, state, topic, env):
+def run_platform(platform, output, state, topic, env, day=None):
     receipt_path = state / "publishing" / platform / f"{topic}.json"
     if receipt_path.exists():
         previous = json.loads(receipt_path.read_text())
@@ -126,17 +124,40 @@ def run_platform(platform, output, state, topic, env):
         raise ValueError("Rendered slot MP4 is missing.")
     with video.open("rb") as content:
         digest = hashlib.file_digest(content, "sha256").hexdigest()
+    fingerprints = {"video_sha256": digest}
+    daily_count = 0
+    if platform == "youtube":
+        validate(metadata)
+        probe(video)
+        if not all(isinstance(metadata.get(flag), bool) for flag in
+                   ("made_for_kids", "paid_promotion", "synthetic_disclosure")):
+            raise RuntimeError("Publishing requires explicit audience, sponsorship and synthetic-content decisions.")
+        from PIL import Image
+        youtube_cover = output / topic / "youtube-cover.jpg"
+        with Image.open(youtube_cover) as cover_image:
+            if cover_image.size != (1080, 1920):
+                raise ValueError("Invalid thumbnail dimensions.")
+        fingerprints.update(script_sha256=metadata["script_sha256"],
+                            title=metadata["title"],
+                            thumbnail_sha256=hashlib.sha256(youtube_cover.read_bytes()).hexdigest())
     for path in receipt_path.parent.glob("*.json"):
         prior = json.loads(path.read_text())
-        if prior.get("video_sha256") != digest:
-            continue
-        if prior.get("status") == "accepted":
-            print(f"{platform}: identical video already uploaded.")
-            return False
-        raise RuntimeError("An identical video has a pending upload that needs reconciliation.")
+        daily_count += int(bool(day and prior.get("upload_day_ist") == str(day)))
+        matches = any(value and str(prior.get(key, "")).casefold() == str(value).casefold()
+                      for key, value in fingerprints.items())
+        if matches:
+            if prior.get("status") == "accepted":
+                print(f"{platform}: duplicate asset or metadata.")
+                return False
+            raise RuntimeError("Matching prior pending upload requires reconciliation.")
     media = None
     if platform == "youtube":
+        if daily_count >= 5:
+            raise RuntimeError("KATARIA VERSE's daily YouTube upload budget is exhausted.")
         token, account_id = verify(env)
+        client = YouTube(token, account_id)
+        if client.recent_title(metadata["title"]):
+            raise RuntimeError("The channel already has this title. Reconcile before publishing.")
         send = lambda _: publish_youtube(token, account_id, video, metadata)
     else:
         account = Account.load(platform, env)
@@ -151,7 +172,9 @@ def run_platform(platform, output, state, topic, env):
                 account, video_url, metadata, checkpoint, cover_url=cover_url)
         else:
             send = lambda checkpoint: publish_facebook(account, video, metadata, checkpoint)
-    receipt = {"status": "pending", "account": account_id, "video_sha256": digest}
+    receipt = {"status":"pending", "account":account_id, "topic":topic, **fingerprints}
+    if day is not None:
+        receipt["upload_day_ist"] = str(day)
 
     def checkpoint(remote_id):
         receipt["remote_id"] = remote_id
@@ -159,6 +182,10 @@ def run_platform(platform, output, state, topic, env):
 
     save_receipt(state, receipt_path, receipt)
     identifier = send(checkpoint)
+    if platform == "youtube":
+        checkpoint(identifier)
+        receipt["verified"] = client.checked_video(identifier, metadata, "public")
+        receipt["thumbnail_status"] = client.thumbnail(identifier, youtube_cover)
     receipt.update(status="accepted", remote_id=identifier)
     save_receipt(state, receipt_path, receipt)
     if media is not None:
@@ -187,7 +214,7 @@ def run(output, state, day, hour, env):
     if len(topics) != 1 or not re.fullmatch(r"[0-9a-f]{20}", topic := next(iter(topics))):
         raise SystemExit("The review plan did not identify a single slot video.")
     try:
-        run_platform("youtube", output, state, topic, env)
+        run_platform("youtube", output, state, topic, env, day)
     except (SystemExit, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         print(f"youtube: did not complete ({type(exc).__name__}). Review account and receipt.")
         raise SystemExit("Incomplete YouTube slot.") from None

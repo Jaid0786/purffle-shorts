@@ -93,7 +93,7 @@ def render_batch(paths: list[Path], destination: Path, day: date, slot: int | No
             verify_video(temporary)
             subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(temporary),
                             "-f", "null", "-"], check=True, timeout=90)
-            write_assets(json.loads(path.read_text()), destination / topic_id)
+            write_assets(json.loads(path.read_text()), destination / topic_id, temporary)
             receipt.write_text(brief_hash + "\n")
             temporary.replace(video)
         finally:
