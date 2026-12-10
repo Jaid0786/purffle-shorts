@@ -19,6 +19,7 @@ def verify(env):
     key = f"verification/{uuid4().hex}.txt"
     client = build_opener(NoRedirect())
     cleanup_needed = False
+    verified = False
     try:
         with tempfile.TemporaryDirectory() as temp:
             fixture = Path(temp) / "fixture.txt"
@@ -35,11 +36,17 @@ def verify(env):
         except HTTPError as exc:
             if exc.code not in {400, 401, 403, 404}:
                 raise RuntimeError("Could not verify public access is blocked.") from None
+        verified = True
     except (OSError, ValueError):
         raise RuntimeError("Storage live verification failed.") from None
     finally:
         if cleanup_needed:
-            storage.remove([key])
+            try:
+                storage.remove([key])
+            except RuntimeError:
+                if verified:
+                    raise
+                print("Fixture cleanup could not be confirmed.")
 
 
 if __name__ == "__main__":

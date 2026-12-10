@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener
 from uuid import uuid4
@@ -40,8 +41,11 @@ class Storage:
                 Request(self.base + endpoint, data=payload, headers=headers, method=method), timeout=60
             ) as response:
                 return json.loads(response.read(65536) or b"{}")
+        except HTTPError as exc:
+            operation = "sign" if endpoint.startswith("/object/sign/") else method.lower()
+            raise RuntimeError(f"Supabase storage {operation} failed (HTTP {exc.code}).") from None
         except (OSError, ValueError):
-            raise RuntimeError("Supabase storage request failed.") from None
+            raise RuntimeError("Supabase storage network or response error.") from None
 
     def share(self, key, path, mime):
         size = path.stat().st_size
