@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Render five test videos, verify YouTube OAuth, or process the current IST slot
+        description: Render test videos, verify account identity, or process the current IST slot
         type: choice
-        options: [test, youtube-check, slot]
+        options: [test, youtube-check, instagram-check, facebook-check, slot]
         default: test
 
 permissions:
@@ -47,6 +47,36 @@ jobs:
           KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
           KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
         run: python3 motion-reels/youtube_check.py
+
+  instagram-check:
+    if: inputs.mode == 'instagram-check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Instagram Login account
+        env:
+          KV_META_API_VERSION: ${{ vars.KV_META_API_VERSION }}
+          KV_INSTAGRAM_USER_ID: ${{ vars.KV_INSTAGRAM_USER_ID }}
+          KV_INSTAGRAM_ACCESS_TOKEN: ${{ secrets.KV_INSTAGRAM_ACCESS_TOKEN }}
+        run: python3 motion-reels/meta_publish.py instagram
+
+  facebook-check:
+    if: inputs.mode == 'facebook-check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Facebook Page token
+        env:
+          KV_META_API_VERSION: ${{ vars.KV_META_API_VERSION }}
+          KV_FACEBOOK_PAGE_ID: ${{ vars.KV_FACEBOOK_PAGE_ID }}
+          KV_FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.KV_FACEBOOK_PAGE_ACCESS_TOKEN }}
+        run: python3 motion-reels/meta_publish.py facebook
 
   slot:
     if: inputs.mode == 'slot' && vars.KV_EXTERNAL_DISPATCH_ENABLED == 'true'
