@@ -26,19 +26,24 @@ jobs:
       - name: Render and validate video and cover
         working-directory: motion-reels
         run: |
-          python prepare.py review/ffmpeg-roman-short.json
-          python -c 'import json,re; d=json.load(open("src/timeline.json")); assert all(not re.search(r"[\u0900-\u097f]", c["text"]) for s in d["scenes"] for c in s["captions"])'
-          npm run render -- --concurrency=4
-          ffmpeg -v error -xerror -i out/motion-reel.mp4 -f null -
-          ffmpeg -v error -ss 1.5 -i out/motion-reel.mp4 -frames:v 1 -q:v 3 out/cover.jpg
-          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x out/cover.jpg)" = 1080x1920
-          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration -of compact out/motion-reel.mp4
-      - name: Verify channel, upload once as private, and confirm visibility
+          mkdir -p out/private-upgrade
+          python prepare.py review/upscayl-seo.json
+          npx remotion render src/index.jsx MotionReel out/private-upgrade/reel.mp4 --concurrency=4 --crf=17
+          KV_PACKAGE_ONLY=true PYTHONPATH=. python review/youtube_private_upgrade.py
+      - name: Reconcile the existing private demo and verify metadata
         env:
+          KV_ALLOW_PRIVATE_INSERT: 'false'
           KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
           KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
           KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
           KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
         working-directory: motion-reels
         run: |
-          PYTHONPATH=. python3 review/reconcile_ffmpeg_short.py
+          PYTHONPATH=. python3 review/youtube_private_upgrade.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kataria-youtube-upgrade-demo
+          path: motion-reels/out/private-upgrade/
+          retention-days: 2
+          if-no-files-found: warn
