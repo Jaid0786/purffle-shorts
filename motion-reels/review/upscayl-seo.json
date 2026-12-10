@@ -1,0 +1,28 @@
+{
+  "topic": "Upscayl desktop AI photo upscaling",
+  "title": "Upscayl Tutorial: Low-Res Photo Ko 4× Upscale Kaise Karein",
+  "description": "Upscayl desktop app mein chhoti photo ka 4× output banana aur result check karna seekho.",
+  "hashtags": ["#Upscayl","#ImageUpscaling","#AITutorial","#AIImageTools","#PhotoEditing","#DesktopApps","#HindiTech","#KatariaVerse"],
+  "sources": ["https://upscayl.org/download","https://github.com/upscayl/upscayl"],
+  "youtube_seo": {
+    "keyword":"Upscayl",
+    "cover":"Upscayl Photo 4× Bigger",
+    "made_for_kids":false,
+    "paid_promotion":false,
+    "synthetic_disclosure":true,
+    "tags":["Upscayl","Upscayl AI","Upscayl tutorial Hindi","Upscayl 4x upscale","AI image upscaler","free image upscaler","local AI photo upscaling","resize low resolution photo","photo ka resolution kaise badhaye","image upscale kaise kare","AI photo editing Hindi","image upscaling tutorial","desktop AI tools","open source AI tools","KATARIA VERSE"],
+    "paragraphs":[
+      "Chhoti photo ko presentation ya design mein lagana hai aur resize karte hi pixels dikh rahe hain? Is Hinglish tutorial mein dekho ki Upscayl desktop app se AI image upscaling kaise karte hain, output kahan milega, aur final image ko use karne se pehle kya check karna chahiye.",
+      "Upscayl desktop mein Select Image se apni file kholo. Example ke liye 4× scale select karo, phir output folder choose karke Upscayl button dabao. Jab processing complete ho jaye, original aur exported image ko zoom karke compare karo. Text, edges aur faces par extra dhyaan do, kyunki AI missing details ka andaaza lagata hai. 4× dimensions ka matlab original details ki guarantee nahi hai.",
+      "Ye workflow purani reference images, small product photos aur presentation assets ke liye kaam aa sakta hai. Original copy sambhal kar rakho aur sirf wahi image enlarge karo jiske use ka haq tumhare paas ho. Upscayl ka desktop version free aur open source hai. Compatible Vulkan GPU ki zaroorat pad sakti hai. Is reel mein local desktop workflow dikhaya gaya hai. Cloud features ke plans alag hain."
+    ]
+  },
+  "scenes":[
+    {"kind":"steps","beat":"hook","kicker":"CREATOR TOOL","headline":"Photo bahut\nchhoti hai?","panelLabel":"THE PROBLEM","cards":[{"icon":"PX","title":"Low resolution","detail":"Small photo, visible pixels"},{"icon":"4×","title":"Upscale on desktop","detail":"Then compare the output"}],"speech":[["छोटी फोटो को बड़ा करते ही पिक्सल दिखने लगते हैं?","Photo badi karte hi pixels dikhte hain?"],["अपस्केल में एक बार ये तरीका देखो।","Upscayl mein ye workflow dekho."]]},
+    {"kind":"steps","beat":"tool","kicker":"LOCAL DESKTOP","headline":"Photo kholo","panelLabel":"UPSCAYL DESKTOP","cards":[{"icon":"01","title":"Select Image","detail":"Pick your original photo"},{"icon":"4×","title":"Choose scale","detail":"4× for this example"}],"speech":[["सेलेक्ट इमेज से फोटो खोलो।","Select Image se photo kholo."],["इस उदाहरण में स्केल चार गुना रखो।","Is example mein 4× scale rakho."]]},
+    {"kind":"steps","beat":"method","kicker":"EXPORT","headline":"Output save karo","panelLabel":"EXPORT SETTINGS","cards":[{"icon":"02","title":"Output folder","detail":"Choose where the new file goes"},{"icon":"GO","title":"Upscayl","detail":"Run processing"}],"speech":[["फिर आउटपुट फ़ोल्डर चुनो।","Output folder choose karo."],["अपस्केल बटन दबाओ और नई फ़ाइल खुलने तक रुको।","Upscayl dabao aur exported file kholo."]]},
+    {"kind":"steps","beat":"result","kicker":"CHECK THE RESULT","headline":"Zoom karke dekho","panelLabel":"BEFORE AND AFTER","cards":[{"icon":"IN","title":"Original","detail":"Keep the source file"},{"icon":"OUT","title":"New image","detail":"Check edges, text and detail"}],"speech":[["अब दोनों फोटो ज़ूम करके साथ देखो।","Original aur export ko zoom karke compare karo."],["चेहरे और टेक्स्ट चेक करो। ए आई हर डिटेल सही नहीं भरता।","Faces aur text check karo. AI details guess karta hai."]]},
+    {"kind":"steps","beat":"terms","kicker":"KNOW THE LIMIT","headline":"Desktop app free","panelLabel":"LOCAL REQUIREMENTS","cards":[{"icon":"₹0","title":"Free and open source","detail":"Desktop edition"},{"icon":"GPU","title":"Vulkan support","detail":"Check graphics compatibility"}],"speech":[["डेस्कटॉप ऐप मुफ़्त और ओपन सोर्स है।","Desktop app free aur open source hai."],["चलाने के लिए कम्पैटिबल ग्राफ़िक्स सपोर्ट चाहिए।","Compatible graphics support check karo."]]},
+    {"kind":"cta","beat":"cta","kicker":"TRY IT","headline":"Ek photo par try","action":"SAVE THIS WORKFLOW","speech":[["अगली बार छोटी फोटो मिले, तो पहले एक कॉपी पर ट्राई करना।","Agli chhoti photo ki ek copy par try karna."],["काम आए तो रील सेव कर लो।","Kaam aaye toh reel save kar lo."]]}
+  ]
+}
