@@ -15,15 +15,16 @@ UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
 
 
-def upload_private(video: Path, env):
+def upload_private(video: Path, env, *,
+                   title="KATARIA VERSE private upload test",
+                   description="Private API verification of the MarkItDown tutorial."):
     if not video.is_file() or video.suffix.lower() != ".mp4":
         raise SystemExit("A local MP4 is required.")
     if not 0 < video.stat().st_size <= 40_000_000:
         raise SystemExit("Private test MP4 must be smaller than 40 MB.")
     token, channel_id = verify(env)
     metadata = {
-        "snippet": {"title": "KATARIA VERSE private upload test",
-                    "description": "Private API verification of the MarkItDown tutorial.",
+        "snippet": {"title": title, "description": description,
                     "categoryId": "28"},
         "status": {"privacyStatus": "private"},
     }

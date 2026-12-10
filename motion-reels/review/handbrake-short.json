@@ -1,0 +1,159 @@
+{
+  "topic": "Create smaller review copies with HandBrake",
+  "title": "Badi video file? HandBrake se review copy banao",
+  "description": "HandBrake में छोटा review encode बनाओ और भेजने से पहले text की readability check करो।",
+  "hashtags": [
+    "#KatariaVerse",
+    "#HinglishTech",
+    "#Tutorial"
+  ],
+  "sources": [
+    "https://handbrake.fr/docs/en/latest/workflow/select-preset.html"
+  ],
+  "editorial": {
+    "example": "Open Source → General preset → Preview → Start Encode",
+    "free_terms": "Free open-source desktop transcoder; compression varies by footage.",
+    "claims": [
+      {
+        "beat": "tool",
+        "statement": "Create smaller review copies with HandBrake",
+        "source": "https://handbrake.fr/docs/en/latest/workflow/select-preset.html"
+      },
+      {
+        "beat": "method",
+        "statement": "Open Source → General preset → Preview → Start Encode",
+        "source": "https://handbrake.fr/docs/en/latest/workflow/select-preset.html"
+      },
+      {
+        "beat": "terms",
+        "statement": "Free open-source desktop transcoder; compression varies by footage.",
+        "source": "https://handbrake.fr/docs/en/latest/workflow/select-preset.html"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "steps",
+      "beat": "hook",
+      "kicker": "HOOK",
+      "headline": "Client review file",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "?",
+          "title": "Client review file",
+          "detail": "Make a smaller client review copy."
+        }
+      ],
+      "speech": [
+        {
+          "text": "क्लाइंट को सिर्फ़ वीडियो चेक करनी है, लेकिन फाइल बहुत बड़ी है? पूरी मास्टर फाइल भेजने की ज़रूरत नहीं।",
+          "caption": "मास्टर फाइल से अलग review copy"
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "tool",
+      "kicker": "TOOL",
+      "headline": "Meet HandBrake",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "AI",
+          "title": "Meet HandBrake",
+          "detail": "HandBrake makes a new encode."
+        }
+      ],
+      "speech": [
+        {
+          "text": "हैंडब्रेक खोलो और अपनी वीडियो चुनो। ये उसी वीडियो की अलग कॉपी बना सकता है, जिसकी क्वालिटी तुम सेट कर सकते हो।",
+          "caption": "HandBrake में source video खोलो"
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "method",
+      "kicker": "METHOD",
+      "headline": "Pick a preset",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "RUN",
+          "title": "Pick a preset",
+          "detail": "Open Source → General preset → Preview → Start Encode"
+        }
+      ],
+      "speech": [
+        {
+          "text": "जनरल प्रीसेट से फास्ट दस अस्सी पी थर्टी चुनो। फिर नीचे रिव्यू कॉपी का नया नाम रखो।",
+          "caption": "General → Fast 1080p30 → नया file name"
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "result",
+      "kicker": "RESULT",
+      "headline": "Compare the preview",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "✓",
+          "title": "Compare the preview",
+          "detail": "Check small text in Preview before encoding."
+        }
+      ],
+      "speech": [
+        {
+          "text": "अब प्रीव्यू में कोई ऐसा हिस्सा देखो जहाँ स्क्रीन पर छोटा टेक्स्ट है। पढ़ने में साफ़ है, तो स्टार्ट एन्कोड दबाओ।",
+          "caption": "Preview में text check → Start Encode"
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "terms",
+      "kicker": "TERMS",
+      "headline": "Keep the master",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "INFO",
+          "title": "Keep the master",
+          "detail": "Keep your full-quality master."
+        }
+      ],
+      "speech": [
+        {
+          "text": "एक बार बनी हुई कॉपी की फाइल साइज़ चेक कर लो। रिज़ल्ट फुटेज पर डिपेंड करेगा। ओरिजिनल मास्टर अपने पास रखो।",
+          "caption": "File size check करो, original master रखो"
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "cta",
+      "kicker": "CTA",
+      "headline": "Save the checklist",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "SAVE",
+          "title": "Save the checklist",
+          "detail": "Save this client review checklist."
+        }
+      ],
+      "speech": [
+        {
+          "text": "अगली बार बड़ी फाइल भेजने से पहले ये ट्राई करना। ऐसे छोटे एडिटिंग टिप्स के लिए काटारिया वर्स सब्सक्राइब कर लो।",
+          "caption": "ऐसे editing tips के लिए subscribe करो"
+        }
+      ]
+    }
+  ],
+  "trend_aliases": [
+    "handbrake"
+  ]
+}

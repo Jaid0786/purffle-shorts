@@ -1,0 +1,53 @@
+name: KATARIA VERSE private Short demo
+
+on:
+  push:
+    branches: [kv-premium-review]
+    paths:
+      - .github/workflows/kataria-verse-private-demo.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kataria-verse-private-demo
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    if: github.ref == 'refs/heads/kv-premium-review' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/kataria-review-runtime
+      - name: Render and validate the HandBrake demo
+        working-directory: motion-reels
+        run: |
+          python prepare.py review/handbrake-short.json
+          npm run render -- --concurrency=4
+          ffmpeg -v error -xerror -i out/motion-reel.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration -of compact out/motion-reel.mp4
+      - name: Verify channel, upload once as private, and confirm visibility
+        env:
+          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
+          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
+          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
+          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
+        working-directory: motion-reels
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from youtube_private_test import upload_private
+
+          try:
+              upload_private(Path('out/motion-reel.mp4'), os.environ,
+                             title='KATARIA VERSE | HandBrake review copy (Private Demo)',
+                             description='Private approval sample. A Hindi/Hinglish HandBrake review-copy tutorial.')
+          except SystemExit:
+              raise SystemExit('Private upload could not be verified. Check YouTube Studio before retrying.') from None
+          print('Dedicated channel, uploaded video, and private visibility verified.')
+          PY
