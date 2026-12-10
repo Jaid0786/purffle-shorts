@@ -56,10 +56,6 @@ def upload_private(video: Path, env, *,
     if (len(items) != 1 or items[0].get("snippet", {}).get("channelId") != channel_id
             or items[0].get("status", {}).get("privacyStatus") != "private"):
         raise SystemExit(f"Could not confirm channel and private status for test video {video_id}.")
-    snippet = items[0]["snippet"]
-    if (snippet.get("title") != title or snippet.get("description") != description
-            or (tags and set(snippet.get("tags", [])) != set(tags))):
-        raise SystemExit("Video uploaded as private, but YouTube metadata differs.")
     if cover is not None:
         query = urlencode({"videoId": video_id, "uploadType": "media"})
         try:

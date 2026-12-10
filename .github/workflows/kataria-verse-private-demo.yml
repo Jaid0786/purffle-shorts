@@ -41,20 +41,4 @@ jobs:
           KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
         working-directory: motion-reels
         run: |
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-          from youtube_private_test import upload_private
-
-          brief = json.loads(Path('review/ffmpeg-roman-short.json').read_text())
-          try:
-              upload_private(
-                  Path('out/motion-reel.mp4'), os.environ, title=brief["title"],
-                  description=brief["description"], tags=brief["youtube_tags"],
-                  cover=Path('out/cover.jpg'),
-              )
-          except SystemExit:
-              raise SystemExit('Private upload could not be verified. Check YouTube Studio before retrying.') from None
-          print('Dedicated channel, uploaded video, private visibility, title, description, and tags verified.')
-          PY
+          PYTHONPATH=. python3 review/reconcile_ffmpeg_short.py
