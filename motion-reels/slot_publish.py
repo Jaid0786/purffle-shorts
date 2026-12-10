@@ -124,6 +124,16 @@ def run_platform(platform, output, state, topic, env):
     metadata = json.loads((output / topic / "metadata.json").read_text())[platform]
     if not video.is_file() or not video.stat().st_size:
         raise ValueError("Rendered slot MP4 is missing.")
+    with video.open("rb") as content:
+        digest = hashlib.file_digest(content, "sha256").hexdigest()
+    for path in receipt_path.parent.glob("*.json"):
+        prior = json.loads(path.read_text())
+        if prior.get("video_sha256") != digest:
+            continue
+        if prior.get("status") == "accepted":
+            print(f"{platform}: identical video already uploaded.")
+            return False
+        raise RuntimeError("An identical video has a pending upload that needs reconciliation.")
     media = None
     if platform == "youtube":
         token, account_id = verify(env)
@@ -141,8 +151,6 @@ def run_platform(platform, output, state, topic, env):
                 account, video_url, metadata, checkpoint, cover_url=cover_url)
         else:
             send = lambda checkpoint: publish_facebook(account, video, metadata, checkpoint)
-    with video.open("rb") as content:
-        digest = hashlib.file_digest(content, "sha256").hexdigest()
     receipt = {"status": "pending", "account": account_id, "video_sha256": digest}
 
     def checkpoint(remote_id):
@@ -178,15 +186,11 @@ def run(output, state, day, hour, env):
     topics = {item["topic_id"] for item in schedule if item["scheduled_ist"] == expected}
     if len(topics) != 1 or not re.fullmatch(r"[0-9a-f]{20}", topic := next(iter(topics))):
         raise SystemExit("The review plan did not identify a single slot video.")
-    failures = []
-    for platform in ("youtube", "instagram", "facebook"):
-        try:
-            run_platform(platform, output, state, topic, env)
-        except (SystemExit, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-            print(f"{platform}: did not complete ({type(exc).__name__}). Review account and receipt.")
-            failures.append(platform)
-    if failures:
-        raise SystemExit("Incomplete slot: " + ", ".join(failures))
+    try:
+        run_platform("youtube", output, state, topic, env)
+    except (SystemExit, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"youtube: did not complete ({type(exc).__name__}). Review account and receipt.")
+        raise SystemExit("Incomplete YouTube slot.") from None
 
 
 if __name__ == "__main__":

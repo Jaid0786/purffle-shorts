@@ -147,7 +147,7 @@ jobs:
           path: motion-reels/out/daily/
           retention-days: 2
           if-no-files-found: error
-      - name: Publish the rendered slot after final approval
+      - name: Publish the YouTube Short after final approval
         if: steps.history.outputs.already_done != 'true' && vars.KV_PUBLIC_PUBLISH_ENABLED == 'true'
         env:
           KV_PUBLIC_PUBLISH_ENABLED: ${{ vars.KV_PUBLIC_PUBLISH_ENABLED }}
@@ -155,14 +155,6 @@ jobs:
           KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
           KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
           KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
-          KV_META_API_VERSION: ${{ vars.KV_META_API_VERSION }}
-          KV_INSTAGRAM_USER_ID: ${{ vars.KV_INSTAGRAM_USER_ID }}
-          KV_INSTAGRAM_ACCESS_TOKEN: ${{ secrets.KV_INSTAGRAM_ACCESS_TOKEN }}
-          KV_FACEBOOK_PAGE_ID: ${{ vars.KV_FACEBOOK_PAGE_ID }}
-          KV_FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.KV_FACEBOOK_PAGE_ACCESS_TOKEN }}
-          KV_SUPABASE_URL: ${{ vars.KV_SUPABASE_URL }}
-          KV_SUPABASE_BUCKET: ${{ vars.KV_SUPABASE_BUCKET }}
-          KV_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.KV_SUPABASE_SERVICE_ROLE_KEY }}
           DAY: ${{ steps.history.outputs.day }}
           HOUR: ${{ steps.history.outputs.hour }}
         run: python3 motion-reels/slot_publish.py "motion-reels/out/daily/$DAY" "$RUNNER_TEMP/kv-history" "$DAY" "$HOUR"
