@@ -1,0 +1,27 @@
+name: KATARIA VERSE Facebook authorization check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [kv-premium-review]
+    paths:
+      - .github/workflows/kataria-verse-facebook-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  facebook-check:
+    if: github.ref == 'refs/heads/kv-premium-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Match the Page token to the configured Facebook Page
+        env:
+          KV_META_API_VERSION: ${{ vars.KV_META_API_VERSION }}
+          KV_FACEBOOK_PAGE_ID: ${{ vars.KV_FACEBOOK_PAGE_ID }}
+          KV_FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.KV_FACEBOOK_PAGE_ACCESS_TOKEN }}
+        run: python3 motion-reels/meta_publish.py facebook
