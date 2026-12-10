@@ -53,7 +53,7 @@ function Visual({variant, local, ready, cue}) {
  </div>;
  case 'recap':return <div className="recap">
   {['Add source','Ask','Check citation'].map((s,j)=><div key={s} className="recapItem" style={{opacity:fade(j*12),transform:'translateX('+(-65*(1-fade(j*12)))+'px)'}}><i>0{j+1}</i><strong>{s}</strong></div>)}
-  <div className="save" style={{opacity:fade(cue-10)}}>↗ अगली PDF के लिए सेव करो</div>
+  <div className="premium-save" style={{opacity:fade(cue-10)}}>↗ अगली PDF के लिए सेव करो</div>
  </div>;
  default: return null;
  }
@@ -68,13 +68,13 @@ export function PremiumStory({timeline}) {
  const transition=interpolate(f,[scene.start,scene.start+7,scene.end-6,scene.end],[0,1,1,0],limit);
  const [base,light,accent,secondary]=theme(timeline.topic);
  return <AbsoluteFill className="premium" style={{'--base':base,'--light':light,'--accent':accent,'--secondary':secondary}}>
-  <div className="glow" style={{transform:'translate('+ (92*Math.sin(f/160))+'px,'+(65*Math.cos(f/130))+'px)'}}/>
+  <div className="premium-glow" style={{transform:'translate('+ (92*Math.sin(f/160))+'px,'+(65*Math.cos(f/130))+'px)'}}/>
   <div className="dots" style={{backgroundPosition:(f*.28)+'px '+(f*.45)+'px'}}/>
   <div className="branding"><b>KV</b><span>KATARIA VERSE</span><time>0{index+1} / 0{timeline.scenes.length}</time></div>
   <div className="chapter" style={{opacity:transition,transform:'translateY('+(22*(1-ready))+'px)'}}><div className="eyebrow">{scene.kicker}</div><h1>{scene.headline}</h1></div>
   <div className="stage" style={{opacity:transition,transform:'translateY('+(34*(1-ready))+'px) scale('+(0.985+0.015*ready)+')'}}><Visual variant={scene.visual} local={local} ready={ready} cue={cue}/></div>
   {cap&&<div className="subtitles" style={{opacity:interpolate(f,[cap.start,cap.start+4,Math.max(cap.start+5,cap.end-4),cap.end],[.3,1,1,.45],limit)}}>{cap.text.split('\n').map((line,j)=><span key={j}>{line}</span>)}</div>}
-  <div className="progress"><div style={{width:(100*f/timeline.scenes.at(-1).end)+'%'}}/></div>
-  <Audio src={staticFile(timeline.audio||'voice.wav')}/>
+  <div className="premium-progress"><div style={{width:(100*f/timeline.scenes.at(-1).end)+'%'}}/></div>
+  <Audio src={staticFile(timeline.audio||'voice.wav')} volume={0.86}/>
  </AbsoluteFill>;
 }
