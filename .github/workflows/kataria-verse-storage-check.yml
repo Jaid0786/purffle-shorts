@@ -1,0 +1,28 @@
+name: KATARIA VERSE private storage check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [kv-premium-review]
+    paths:
+      - .github/workflows/kataria-verse-storage-check.yml
+      - motion-reels/storage_check.py
+
+permissions:
+  contents: read
+
+jobs:
+  storage-check:
+    if: github.ref == 'refs/heads/kv-premium-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify private storage without publishing
+        env:
+          KV_SUPABASE_URL: ${{ vars.KV_SUPABASE_URL }}
+          KV_SUPABASE_BUCKET: ${{ vars.KV_SUPABASE_BUCKET }}
+          KV_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.KV_SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 motion-reels/storage_check.py
