@@ -1,0 +1,128 @@
+name: KATARIA VERSE Manual Publish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kataria-verse-review-dispatch
+  cancel-in-progress: false
+
+jobs:
+  manual-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      KV_RESEARCH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load publishing history
+        shell: bash
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/kv-history"
+          git fetch origin refs/heads/kv-render-state
+          git worktree add --detach "$state" FETCH_HEAD
+
+      - uses: ./.github/actions/kataria-review-runtime
+
+      - name: Generate one Short
+        working-directory: motion-reels
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          import json
+          import tempfile
+          from datetime import datetime
+          from pathlib import Path
+          from hashlib import sha256
+
+          from daily_review import plan, research
+          from release_research import collect
+          from publishing_state import IST
+          from batch import render_batch, normalized_topic
+
+          now = datetime.now(IST)
+          day = now.date()
+          state = Path(os.environ["RUNNER_TEMP"]) / "kv-history" / "days"
+          out = Path("out/manual").resolve()
+
+          with tempfile.TemporaryDirectory() as tmp:
+              catalog = Path(tmp)
+              upstream = collect(Path("briefs").resolve(), catalog, now)
+
+              reserved = set()
+              for path in state.glob("*/briefs/*.json"):
+                  brief = json.loads(path.read_text())
+                  reserved.add(normalized_topic(brief["topic"]))
+
+              for path in catalog.glob("*.json"):
+                  brief = json.loads(path.read_text())
+                  if normalized_topic(brief["topic"]) in reserved:
+                      path.unlink()
+
+              trends, status = research(now)
+              paths = plan(catalog, out, day, trends, status, state, upstream)
+
+          render_batch(paths, out / str(day), day, 0)
+
+          selected = json.loads(paths[0].read_text())
+          topic_id = sha256(normalized_topic(selected["topic"]).encode()).hexdigest()[:20]
+
+          reservation = state / f"manual-{os.environ['GITHUB_RUN_ID']}" / "briefs"
+          reservation.mkdir(parents=True, exist_ok=True)
+          (reservation / f"{topic_id}.json").write_text(json.dumps(selected))
+
+          PY
+
+      - name: Reserve topic before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/kv-history"
+
+          git -C "$state" add days/
+
+          git -C "$state" \
+            -c user.name='KATARIA VERSE' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Reserve manual publishing topic"
+
+          git -C "$state" push origin HEAD:refs/heads/kv-render-state
+
+      - name: Save generated video
+        uses: actions/upload-artifact@v4
+        with:
+          name: kataria-manual-short
+          path: motion-reels/out/manual/
+          retention-days: 2
+
+      - name: Upload public YouTube Short
+        working-directory: motion-reels
+        env:
+          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
+          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
+          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
+          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          videos=(out/manual/*/*.mp4)
+
+          if [[ ${#videos[@]} -ne 1 ]]; then
+            echo "Expected exactly one video"
+            exit 1
+          fi
+
+          video="${videos[0]}"
+
+          python youtube_publish.py "$video" "${video%.mp4}/metadata.json"
