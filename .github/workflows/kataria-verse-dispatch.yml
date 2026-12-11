@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Render five test videos, verify YouTube OAuth, or process the current IST slot
+        description: Render test videos, verify YouTube OAuth, or publish current IST slot
         type: choice
         options: [test, youtube-check, slot]
         default: test
@@ -21,12 +21,16 @@ jobs:
     if: inputs.mode == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: ./.github/actions/kataria-review-runtime
+
       - name: Render five approval-only videos
         working-directory: motion-reels
         run: python daily_review.py --output out/daily
+
       - uses: actions/upload-artifact@v4
         with:
           name: kataria-verse-five-reel-test
@@ -38,9 +42,11 @@ jobs:
     if: inputs.mode == 'youtube-check'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
       - uses: actions/checkout@v4
-      - name: Verify dedicated YouTube OAuth and channel without uploading
+
+      - name: Verify YouTube OAuth and channel
         env:
           KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
           KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
@@ -52,24 +58,39 @@ jobs:
     if: inputs.mode == 'slot' && vars.KV_EXTERNAL_DISPATCH_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+
     permissions:
       contents: write
+
     env:
       KV_RESEARCH_TOKEN: ${{ github.token }}
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Load review history
         id: history
         shell: bash
         run: |
           set -euo pipefail
+
           read -r day clock < <(TZ=Asia/Kolkata date '+%F %H-%M')
           hour=${clock%-*}
           minute=${clock#*-}
-          case "$hour" in 09|12|15|18|21) ;; *) echo 'Outside IST slot'; exit 1;; esac
-          [[ 10#$minute -le 44 ]] || { echo 'Outside IST slot'; exit 1; }
+
+          case "$hour" in
+            09|12|15|18|21) ;;
+            *) echo 'Outside IST slot'; exit 1;;
+          esac
+
+          [[ 10#$minute -le 44 ]] || {
+            echo 'Outside IST slot'
+            exit 1
+          }
+
           state="$RUNNER_TEMP/kv-history"
           remote=$(git ls-remote origin refs/heads/kv-render-state)
+
           if [[ -n "$remote" ]]; then
             git fetch --no-tags origin refs/heads/kv-render-state
             git worktree add --detach "$state" FETCH_HEAD
@@ -77,39 +98,70 @@ jobs:
             git worktree add --detach "$state" HEAD
             git -C "$state" switch --orphan kv-render-state
           fi
+
           echo "day=$day" >> "$GITHUB_OUTPUT"
           echo "hour=$hour" >> "$GITHUB_OUTPUT"
+
           if [[ -f "$state/days/$day/$hour.done" ]]; then
             echo 'already_done=true' >> "$GITHUB_OUTPUT"
           fi
+
       - uses: ./.github/actions/kataria-review-runtime
         if: steps.history.outputs.already_done != 'true'
+
       - name: Freeze evidence and slot plan
         if: steps.history.outputs.already_done != 'true'
         env:
           DAY: ${{ steps.history.outputs.day }}
         run: |
           set -euo pipefail
+
           state="$RUNNER_TEMP/kv-history"
           day_out="$GITHUB_WORKSPACE/motion-reels/out/daily/$DAY"
+
           mkdir -p "$day_out" "$state/days/$DAY"
+
           if [[ -f "$state/days/$DAY/research.json" ]]; then
             cp -R "$state/days/$DAY/briefs" "$state/days/$DAY/research.json" "$day_out/"
           fi
-          (cd motion-reels && python daily_review.py --output out/daily --live-releases --history "$state/days" --external-slot --plan-only)
+
+          (
+            cd motion-reels
+            python daily_review.py \
+              --output out/daily \
+              --live-releases \
+              --history "$state/days" \
+              --external-slot \
+              --plan-only
+          )
+
           cp -R "$day_out/briefs" "$day_out/research.json" "$state/days/$DAY/"
+
           git -C "$state" add "days/$DAY/briefs" "days/$DAY/research.json"
+
           if ! git -C "$state" diff --cached --quiet; then
-            git -C "$state" -c user.name='KATARIA VERSE review' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Reserve KATARIA VERSE review topics for $DAY"
+            git -C "$state" \
+              -c user.name='KATARIA VERSE review' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Reserve KATARIA VERSE review topics for $DAY"
+
             git -C "$state" push origin HEAD:refs/heads/kv-render-state
           fi
-      - name: Render current approval-only slot
+
+      - name: Render current video
         if: steps.history.outputs.already_done != 'true'
         working-directory: motion-reels
         env:
           SLOT_HOUR: ${{ steps.history.outputs.hour }}
           SLOT_DAY: ${{ steps.history.outputs.day }}
-        run: python daily_review.py --output out/daily --live-releases --history "$RUNNER_TEMP/kv-history/days" --external-slot --expected-slot "$SLOT_DAY/$SLOT_HOUR"
+        run: |
+          python daily_review.py \
+            --output out/daily \
+            --live-releases \
+            --history "$RUNNER_TEMP/kv-history/days" \
+            --external-slot \
+            --expected-slot "$SLOT_DAY/$SLOT_HOUR"
+
       - uses: actions/upload-artifact@v4
         if: steps.history.outputs.already_done != 'true'
         with:
@@ -117,6 +169,33 @@ jobs:
           path: motion-reels/out/daily/
           retention-days: 2
           if-no-files-found: error
+
+      - name: Publish YouTube Short
+        if: steps.history.outputs.already_done != 'true'
+        working-directory: motion-reels
+        env:
+          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
+          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
+          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
+          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
+          DAY: ${{ steps.history.outputs.day }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          videos=(out/daily/"$DAY"/*.mp4)
+
+          if [[ ${#videos[@]} -ne 1 ]]; then
+            echo "Expected exactly one video"
+            exit 1
+          fi
+
+          video="${videos[0]}"
+          metadata="${video%.mp4}/metadata.json"
+
+          python youtube_publish.py "$video" "$metadata"
+
       - name: Record completed review artifact
         if: steps.history.outputs.already_done != 'true'
         env:
@@ -124,8 +203,16 @@ jobs:
           HOUR: ${{ steps.history.outputs.hour }}
         run: |
           set -euo pipefail
+
           state="$RUNNER_TEMP/kv-history"
+
           printf '%s\n' "$GITHUB_RUN_ID" > "$state/days/$DAY/$HOUR.done"
+
           git -C "$state" add "days/$DAY/$HOUR.done"
-          git -C "$state" -c user.name='KATARIA VERSE review' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Record KATARIA VERSE review slot $DAY $HOUR IST"
+
+          git -C "$state" \
+            -c user.name='KATARIA VERSE review' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Record KATARIA VERSE published slot $DAY $HOUR IST"
+
           git -C "$state" push origin HEAD:refs/heads/kv-render-state
