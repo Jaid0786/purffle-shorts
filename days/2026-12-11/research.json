@@ -1,0 +1,26 @@
+{
+  "feed": "https://trends.google.com/trending/rss?geo=IN",
+  "status": "checked",
+  "topics_observed": 10,
+  "release_sources": {
+    "FFmpeg/FFmpeg#discussion": "no_releases",
+    "FFmpeg/FFmpeg": 0,
+    "HandBrake/HandBrake#discussion": "checked",
+    "HandBrake/HandBrake": 0,
+    "microsoft/markitdown#discussion": "checked",
+    "microsoft/markitdown": 1,
+    "ollama/ollama#discussion": "checked",
+    "ollama/ollama": 9,
+    "openai/whisper#discussion": "checked",
+    "openai/whisper": 0
+  },
+  "trend_matches": 0,
+  "discussion_matches": 0,
+  "briefs": [
+    "ollama-release-468643389.json",
+    "markitdown-release-467276431.json",
+    "ffmpeg.json",
+    "handbrake.json",
+    "whisper.json"
+  ]
+}

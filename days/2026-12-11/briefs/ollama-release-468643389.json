@@ -1,0 +1,172 @@
+{
+  "topic": "ollama/ollama release v0.40.21",
+  "title": "Ollama v0.40.21 | Practical Hinglish demo",
+  "description": "Official release v0.40.21, published 2026-12-04. Run a local AI chat with Ollama",
+  "hashtags": [
+    "#KatariaVerse",
+    "#HinglishTech",
+    "#Tutorial"
+  ],
+  "sources": [
+    "https://github.com/ollama/ollama/releases/tag/v0.40.21",
+    "https://ollama.com/library/qwen2.5"
+  ],
+  "editorial": {
+    "example": "ollama run qwen2.5:3b",
+    "free_terms": "Model download and an adequate local machine are required.",
+    "claims": [
+      {
+        "beat": "tool",
+        "statement": "Run a local AI chat with Ollama",
+        "source": "https://ollama.com/library/qwen2.5"
+      },
+      {
+        "beat": "method",
+        "statement": "ollama run qwen2.5:3b",
+        "source": "https://ollama.com/library/qwen2.5"
+      },
+      {
+        "beat": "terms",
+        "statement": "Model download and an adequate local machine are required.",
+        "source": "https://ollama.com/library/qwen2.5"
+      },
+      {
+        "beat": "tool",
+        "source": "https://github.com/ollama/ollama/releases/tag/v0.40.21",
+        "statement": "ollama/ollama published release v0.40.21 on 2026-12-04."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "steps",
+      "beat": "hook",
+      "kicker": "HOOK",
+      "headline": "Local AI chat?",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "?",
+          "title": "Local AI chat?",
+          "detail": "AI chat apne computer par run karo."
+        }
+      ],
+      "speech": [
+        {
+          "text": "ओलामा का वर्ज़न v ० ४ ० २ १ आया। चलो एक काम की ट्रिक देखते हैं।",
+          "caption": "Ollama v0.40.21: ek practical workflow."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "tool",
+      "kicker": "TOOL",
+      "headline": "Meet Ollama",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "AI",
+          "title": "Meet Ollama",
+          "detail": "Ollama runs a downloaded model locally."
+        }
+      ],
+      "speech": [
+        {
+          "text": "ओलामा डाउनलोड करके एक चैट मॉडल अपने कंप्यूटर पर चला सकते हो।",
+          "caption": "Ollama runs a downloaded model locally."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "method",
+      "kicker": "METHOD",
+      "headline": "Run the model",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "RUN",
+          "title": "Run the model",
+          "detail": "ollama run qwen2.5:3b"
+        }
+      ],
+      "speech": [
+        {
+          "text": "टर्मिनल खोलो और स्क्रीन वाली कमांड चलाओ। पहली बार मॉडल डाउनलोड होगा।",
+          "caption": "Run the command. First run downloads the model."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "result",
+      "kicker": "RESULT",
+      "headline": "Try a real prompt",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "✓",
+          "title": "Try a real prompt",
+          "detail": "Prompt: Extract action items from these notes."
+        }
+      ],
+      "speech": [
+        {
+          "text": "अब तीन मीटिंग नोट्स डालो और बोलो, सिर्फ़ एक्शन आइटम्स निकालो। आउटपुट वापस पढ़ लो।",
+          "caption": "Prompt: Extract action items from these notes."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "terms",
+      "kicker": "TERMS",
+      "headline": "Check your hardware",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "INFO",
+          "title": "Check your hardware",
+          "detail": "No paid API for this local example."
+        }
+      ],
+      "speech": [
+        {
+          "text": "इस लोकल सेटअप में पेड ए पी आई की ज़रूरत नहीं। मॉडल को चलाने के लिए डिस्क और मेमोरी चाहिए।",
+          "caption": "No paid API for this local example."
+        }
+      ]
+    },
+    {
+      "kind": "steps",
+      "beat": "cta",
+      "kicker": "CTA",
+      "headline": "Save the command",
+      "panelLabel": "KATARIA VERSE • WORKFLOW",
+      "cards": [
+        {
+          "icon": "SAVE",
+          "title": "Save the command",
+          "detail": "Try a short note first. Save the command."
+        }
+      ],
+      "speech": [
+        {
+          "text": "पहले छोटे टेक्स्ट पर ट्राय करो। कमांड फिर चाहिए तो इस वीडियो को सेव कर लो।",
+          "caption": "Try a short note first. Save the command."
+        }
+      ]
+    }
+  ],
+  "trend_aliases": [
+    "ollama"
+  ],
+  "release_evidence": {
+    "repo": "ollama/ollama",
+    "tag": "v0.40.21",
+    "published_at": "2026-12-04",
+    "source": "https://github.com/ollama/ollama/releases/tag/v0.40.21"
+  },
+  "trend_evidence": []
+}
