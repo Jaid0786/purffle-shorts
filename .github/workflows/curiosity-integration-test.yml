@@ -5,6 +5,8 @@ on:
     branches: [shorts-curiosity-upgrade]
     paths:
       - .github/workflows/curiosity-integration-test.yml
+      - motion-reels/curiosity_generate.py
+      - motion-reels/curiosity_audit.py
 
 permissions:
   contents: read
