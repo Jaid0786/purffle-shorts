@@ -20,7 +20,7 @@ def audit(brief, documents):
             if not isinstance(checks,list) or any(not isinstance(c,dict) for c in checks):
                 raise ValueError("Malformed audit response")
             if len(checks)!=len(phrases) or any(type(c.get("index")) is not int or c["index"]!=i or c.get("supported") is not True or not isinstance(c.get("reason"),str) or not c["reason"].strip() for i,c in enumerate(checks)):
-                raise ValueError("Audit rejected or incomplete; no publication")
+                raise ValueError("Audit rejected or incomplete; no publication: "+json.dumps(checks,ensure_ascii=False)[:3000])
             return {"status":"automated_semantic_audit_passed_human_review_pending","model":name,"checks":checks}
         except HTTPError as e:
             print("Audit model unavailable:",name,e.code)
