@@ -14,7 +14,7 @@ def request(path, payload=None):
     with urlopen(Request(BASE+path,data=None if payload is None else json.dumps(payload).encode(),headers=headers),timeout=120) as response:
         return json.load(response)
 
-def generate(topic, category, claims, documents):
+def generate(topic, category, claims, documents, audit_feedback="Use only facts directly supported by the exact evidence excerpts. Do not introduce additional facts or speculative examples. "+audit_feedback):
     models=request("models").get("models",[])
     names=[m["name"] for m in models if "generateContent" in m.get("supportedGenerationMethods",[]) and "flash" in m["name"] and not any(x in m["name"] for x in ("image","audio","tts","live"))]
     names.sort(key=lambda n:("3.1-flash-lite" not in n, "preview" in n, "latest" in n, "lite" not in n,n))
