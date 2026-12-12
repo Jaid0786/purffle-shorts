@@ -6,6 +6,8 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from curiosity_editorial import PROMPT, BEATS, validate
 
+from topic_rotation import ROTATION
+
 BASE="https://generativelanguage.googleapis.com/v1beta/"
 def request(path, payload=None):
     headers={"x-goog-api-key":os.environ["GEMINI_API_KEY"],"Content-Type":"application/json"}
@@ -16,13 +18,20 @@ def generate(topic, category, claims, documents):
     models=request("models").get("models",[])
     names=[m["name"] for m in models if "generateContent" in m.get("supportedGenerationMethods",[]) and "flash" in m["name"] and not any(x in m["name"] for x in ("image","audio","tts","live"))]
     names.sort(key=lambda n:("3.1-flash-lite" not in n, "preview" in n, "latest" in n, "lite" not in n,n))
-    shape={"category":category,"title":"category emoji + question? #Shorts","scenes":[{"beat":b,"speech":[{"text":"Hindi narration","caption":"Hindi caption","visual":"specific animation","claim_ids":["claim ID"]}]} for b in BEATS]}
+    emoji={c:e for e,c in ROTATION}[category]
+    shape={"category":category,"title":emoji+" Hindi curiosity question? #Shorts","scenes":[{"beat":b,"speech":[{"text":"Hindi narration","caption":"Hindi caption","visual":"specific animation","claim_ids":["claim ID"]}]} for b in BEATS]}
     prompt=PROMPT+"\n"+json.dumps({"topic":topic,"category":category,"claims":claims,"shape":shape},ensure_ascii=False)
-    for name in names[:5]:
+    feedback=""
+    for name in names[:3]:
         for attempt in range(2):
             try:
-                result=request(name+":generateContent",{"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":8192,"responseSchema":{"type":"OBJECT","properties":{"title":{"type":"STRING"},"scenes":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"beat":{"type":"STRING"},"speech":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"text":{"type":"STRING"},"caption":{"type":"STRING"},"visual":{"type":"STRING"},"claim_ids":{"type":"ARRAY","items":{"type":"STRING"}}},"required":["text","caption","visual","claim_ids"]}}},"required":["beat","speech"]}}},"required":["title","scenes"]}}})
+                result=request(name+":generateContent",{"contents":[{"parts":[{"text":prompt+"\nUse exactly this title prefix: "+emoji+" and suffix: #Shorts. Use 90–105 spoken words. "+feedback}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":8192,"responseSchema":{"type":"OBJECT","properties":{"title":{"type":"STRING"},"scenes":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"beat":{"type":"STRING"},"speech":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"text":{"type":"STRING"},"caption":{"type":"STRING"},"visual":{"type":"STRING"},"claim_ids":{"type":"ARRAY","items":{"type":"STRING"}}},"required":["text","caption","visual","claim_ids"]}}},"required":["beat","speech"]}}},"required":["title","scenes"]}}})
                 brief=json.loads(result["candidates"][0]["content"]["parts"][0]["text"])
+                title=brief["title"].strip().removesuffix("#Shorts").strip()
+                title=title.removeprefix(emoji).strip()
+                title=title.rstrip(" ?？")
+                if title:
+                    brief["title"]=emoji+" "+title+"? #Shorts"
                 brief["category"]=category
                 brief["claims"]=claims
                 brief["topic"]=topic
@@ -30,9 +39,10 @@ def generate(topic, category, claims, documents):
                 return brief
             except HTTPError as e:
                 print(name,e.code,flush=True)
-                if e.code==404: break
-                time.sleep(60*(attempt+1) if e.code==429 else 5)
+                if e.code in (400,403,404,429): break
+                time.sleep(5*(attempt+1))
             except (ValueError,KeyError,IndexError,TypeError,TimeoutError) as e:
                 print(name,"draft rejected",type(e).__name__,str(e)[:200],flush=True)
-                time.sleep(5)
+                feedback="Correct previous validation error: "+str(e)[:200]
+                time.sleep(2)
     raise RuntimeError("No valid draft; publishing prohibited")
