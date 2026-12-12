@@ -1,0 +1,29 @@
+name: Curiosity research test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/curiosity_research.py
+      - .github/workflows/curiosity-research-test.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd motion-reels
+          python - <<'PY'
+          from curiosity_research import discover, select, QUERIES
+          for category in QUERIES:
+              rows=discover(category)
+              chosen=select(rows,category)
+              assert len(chosen)==5
+              assert len({r["topic"].casefold() for r in chosen})==5
+              assert all(r["status"]=="requires_independent_verification" for r in chosen)
+              next_batch=select(rows,category,[r["topic"] for r in chosen])
+              assert not {r["topic"] for r in chosen}&{r["topic"] for r in next_batch}
+              print(category, [r["topic"] for r in chosen],flush=True)
+          PY
