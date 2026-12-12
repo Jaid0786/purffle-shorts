@@ -1,0 +1,40 @@
+name: Curiosity semantic audit test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - .github/workflows/curiosity-semantic-test.yml
+      - motion-reels/curiosity_audit.py
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and audit live evidence draft
+        working-directory: motion-reels
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from curiosity_live_evidence import black_hole_evidence
+          from curiosity_generate import generate
+          from curiosity_audit import audit
+          claims, docs=black_hole_evidence()
+          brief=generate("Black holes","Space & Universe",claims,docs)
+          Path("live-draft.json").write_text(json.dumps(brief,ensure_ascii=False,indent=2))
+          report=audit(brief,docs)
+          Path("audit-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print("Automated audit passed; human review and render pending")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: curiosity-audit-review
+          path: |
+            motion-reels/live-draft.json
+            motion-reels/audit-report.json
