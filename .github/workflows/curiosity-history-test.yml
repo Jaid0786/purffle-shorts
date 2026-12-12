@@ -1,0 +1,35 @@
+name: Curiosity history test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/curiosity_history.py
+      - .github/workflows/curiosity-history-test.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd motion-reels
+          python - <<'PY'
+          from curiosity_history import reserve
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+          with TemporaryDirectory() as d:
+              p=Path(d)/"history.json"
+              rows=[dict(topic=f"topic {i}",script=f"script {i}",verification="verified") for i in range(5)]
+              reserve(p,"2026-12-14",rows)
+              original=p.read_bytes()
+              for day,batch in [("2026-12-14",rows),("2026-12-15",rows),("2026-12-15",[dict(r,topic="new "+r["topic"]) for r in rows]),("2026-12-15",[dict(r,topic="new "+r["topic"],script="new "+r["script"],verification="pending") for r in rows])]:
+                  try:
+                      reserve(p,day,batch)
+                  except ValueError:
+                      assert p.read_bytes()==original
+                  else:
+                      raise AssertionError("Invalid reservation accepted")
+              reserve(p,"2026-12-15",[dict(r,topic="new "+r["topic"],script="new "+r["script"]) for r in rows])
+              print("Cross-day duplicate and unverified rejection passed")
+          PY
