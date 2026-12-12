@@ -1,0 +1,30 @@
+name: Curiosity live evidence test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - .github/workflows/curiosity-live-evidence-test.yml
+      - motion-reels/curiosity_live_evidence.py
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and screen live evidence
+        working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json
+          from curiosity_live_evidence import black_hole_evidence
+          claims, docs = black_hole_evidence()
+          with open("live-evidence.json","w") as f:
+              json.dump({"claims":claims,"status":"provenance_screened_semantic_review_pending"},f,indent=2)
+          print("Live source excerpt screened; semantic review still required")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-evidence
+          path: motion-reels/live-evidence.json
