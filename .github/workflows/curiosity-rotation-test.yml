@@ -1,0 +1,26 @@
+name: Curiosity rotation test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/topic_rotation.py
+      - .github/workflows/curiosity-rotation-test.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python motion-reels/topic_rotation.py
+      - run: |
+          cd motion-reels
+          python - <<'PY'
+          from topic_rotation import daily_category
+          from datetime import datetime, timezone
+          a=daily_category(datetime(2026,12,13,18,29,tzinfo=timezone.utc))
+          b=daily_category(datetime(2026,12,13,18,30,tzinfo=timezone.utc))
+          assert a["emoji"]=="🤯" and b["emoji"]=="🔬"
+          assert b["slots"]==(9,12,15,18,21) and b["count"]==5
+          print("IST midnight and five daily slots passed")
+          PY
