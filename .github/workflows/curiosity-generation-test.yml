@@ -1,0 +1,37 @@
+name: Curiosity generation test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - .github/workflows/curiosity-generation-test.yml
+      - motion-reels/curiosity_generate.py
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate review-only draft
+        working-directory: motion-reels
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json
+          from curiosity_generate import generate
+          from pathlib import Path
+          assert os.environ.get("GEMINI_API_KEY"), "GEMINI_API_KEY missing in this repository"
+          url="https://science.nasa.gov/universe/black-holes/"
+          quote="A black hole is a region of spacetime where gravity is so strong that nothing, not even light, can escape."
+          # Controlled fixture, not a retrieved or verified NASA quotation.
+          claims=[dict(id="c1",source=url,quote=quote,statement=quote)]
+          brief=generate("Black holes","Space & Universe",claims,{url:quote})
+          Path("curiosity-demo-draft.json").write_text(json.dumps(brief,ensure_ascii=False,indent=2))
+          print("Draft generated; fixture only, not approved for publication")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curiosity-review-draft
+          path: motion-reels/curiosity-demo-draft.json
