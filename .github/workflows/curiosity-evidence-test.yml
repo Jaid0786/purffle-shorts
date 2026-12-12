@@ -1,0 +1,31 @@
+name: Curiosity evidence test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/curiosity_evidence.py
+      - .github/workflows/curiosity-evidence-test.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd motion-reels
+          python - <<'PY'
+          from curiosity_evidence import screen
+          url="https://science.nasa.gov/example"
+          quote="This is a synthetic evidence excerpt for testing only."
+          claim=dict(source=url,quote=quote,statement="Synthetic test claim")
+          assert screen([claim],{url:quote})=="evidence_screened_requires_semantic_review"
+          for row in [dict(claim,quote="fabricated quotation not found in document"),dict(claim,source="https://example.com"),dict(claim,statement="")]:
+              try:
+                  screen([row],{url:quote})
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("Invalid evidence accepted")
+          print("Evidence gate checks passed")
+          PY
