@@ -44,18 +44,20 @@ jobs:
           root = Path("out/integration")
           claims, docs = black_hole_evidence()
 
-          brief = generate(
-              "Black holes",
-              "Space & Universe",
-              claims,
-              docs
-          )
-
-          (root / "brief.json").write_text(
-              json.dumps(brief, ensure_ascii=False, indent=2)
-          )
-
-          report = audit(brief, docs)
+          (root / "evidence.json").write_text(json.dumps(docs, ensure_ascii=False, indent=2))
+          feedback = ""
+          for attempt in range(2):
+              brief = generate("Black holes", "Space & Universe", claims, docs, audit_feedback=feedback)
+              (root / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=2))
+              try:
+                  report = audit(brief, docs)
+                  break
+              except ValueError as exc:
+                  feedback = str(exc)
+                  (root / "audit-rejection.txt").write_text(feedback)
+                  print(feedback, flush=True)
+                  if attempt == 1:
+                      raise
 
           assert report["status"] == (
               "automated_semantic_audit_passed_human_review_pending"
