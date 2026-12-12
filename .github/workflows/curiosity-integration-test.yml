@@ -1,0 +1,174 @@
+name: Curiosity End-to-End Integration Test
+
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - .github/workflows/curiosity-integration-test.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: curiosity-integration-test
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/kataria-review-runtime
+
+      - name: Install Hindi fonts
+        run: |
+          sudo apt-get install -y fonts-noto-core
+
+      - name: Research, generate and verify script
+        working-directory: motion-reels
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          mkdir -p out/integration
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from curiosity_live_evidence import black_hole_evidence
+          from curiosity_generate import generate
+          from curiosity_audit import audit
+
+          root = Path("out/integration")
+          claims, docs = black_hole_evidence()
+
+          brief = generate(
+              "Black holes",
+              "Space & Universe",
+              claims,
+              docs
+          )
+
+          (root / "brief.json").write_text(
+              json.dumps(brief, ensure_ascii=False, indent=2)
+          )
+
+          report = audit(brief, docs)
+
+          assert report["status"] == (
+              "automated_semantic_audit_passed_human_review_pending"
+          )
+
+          (root / "audit.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2)
+          )
+
+          (root / "evidence.json").write_text(
+              json.dumps(docs, ensure_ascii=False, indent=2)
+          )
+
+          print("Script and automated factual audit passed")
+          PY
+
+      - name: Generate thumbnails and SEO
+        working-directory: motion-reels
+        run: |
+          python curiosity_assets.py \
+            out/integration/brief.json \
+            out/integration/assets
+
+      - name: Generate Hindi voiceover
+        working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from curiosity_prepare import prepare
+
+          root = Path("out/integration")
+          docs = json.loads(
+              (root / "evidence.json").read_text()
+          )
+
+          prepare(root / "brief.json", docs)
+          PY
+
+      - name: Render Full HD video
+        working-directory: motion-reels
+        run: |
+          npx remotion render \
+            src/curiosity.jsx \
+            CuriosityDemo \
+            out/integration/final-reel.mp4 \
+            --concurrency=2
+
+      - name: Final quality validation
+        working-directory: motion-reels
+        run: |
+          ffprobe -v error \
+            -show_streams \
+            -show_format \
+            -of json \
+            out/integration/final-reel.mp4 \
+            > out/integration/probe.json
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path("out/integration")
+          probe = json.loads(
+              (root / "probe.json").read_text()
+          )
+
+          video = next(
+              s for s in probe["streams"]
+              if s["codec_type"] == "video"
+          )
+
+          assert video["width"] == 1080
+          assert video["height"] == 1920
+          assert 30 <= float(
+              probe["format"]["duration"]
+          ) <= 60.1
+
+          assert any(
+              s["codec_type"] == "audio"
+              for s in probe["streams"]
+          )
+
+          metadata = json.loads(
+              (root / "assets/metadata.json").read_text()
+          )
+
+          yt = metadata["youtube"]
+
+          assert len(yt["title"]) <= 100
+          assert yt["title"].endswith("#Shorts")
+          assert yt["description"]
+          assert yt["tags"]
+          assert yt["hashtags"]
+
+          for platform in [
+              "youtube", "instagram", "facebook"
+          ]:
+              with Image.open(
+                  root / "assets" / f"{platform}-cover.jpg"
+              ) as image:
+                  assert image.size == (1080, 1920)
+
+          print("END-TO-END INTEGRATION PASSED")
+          print("Publishing disabled")
+          PY
+
+      - name: Save final review package
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: curiosity-integration-review
+          path: motion-reels/out/integration/
+          retention-days: 7
+          if-no-files-found: warn
