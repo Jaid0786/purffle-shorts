@@ -1,0 +1,75 @@
+name: Curiosity Thumbnail and SEO Test
+
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/curiosity_assets.py
+      - .github/workflows/curiosity-assets-test.yml
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  test-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: curiosity-audit-review
+          run-id: 49023949941
+          github-token: ${{ github.token }}
+          path: motion-reels/review
+
+      - name: Install dependencies
+        run: |
+          pip install Pillow
+          sudo apt-get install -y fonts-dejavu-core
+
+      - name: Generate thumbnails and SEO
+        working-directory: motion-reels
+        run: |
+          python curiosity_assets.py review/live-draft.json out/assets
+
+      - name: Validate generated assets
+        working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path("out/assets")
+          metadata = json.loads(
+              (root / "metadata.json").read_text()
+          )
+
+          for platform in ["youtube", "instagram", "facebook"]:
+              with Image.open(root / f"{platform}-cover.jpg") as image:
+                  assert image.size == (1080, 1920)
+              print(platform, "thumbnail verified")
+
+          yt = metadata["youtube"]
+          assert len(yt["title"]) <= 100
+          assert yt["title"].endswith("#Shorts")
+          assert yt["description"]
+          assert yt["tags"]
+          assert yt["hashtags"]
+
+          print("Thumbnail and SEO tests passed")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curiosity-thumbnail-seo
+          path: motion-reels/out/assets/
+          if-no-files-found: error
