@@ -1,0 +1,140 @@
+{
+  "topic": "Convert a DOCX into Markdown with MarkItDown",
+  "title": "PDF aur Word Files ko AI-ready Text Mein Badlo",
+  "description": "MarkItDown se ek DOCX ko structured Markdown mein convert karke dekho. PDF aur PPTX bhi supported hain. Scanned PDFs ke liye OCR ki zaroorat ho sakti hai.",
+  "hashtags": [
+    "#AITools",
+    "#MarkItDown",
+    "#HinglishTech",
+    "#Shorts"
+  ],
+  "sources": [
+    "https://github.com/microsoft/markitdown/tree/main#readme",
+    "https://github.com/microsoft/markitdown/blob/main/LICENSE",
+    "https://github.com/microsoft/markitdown/tree/main/packages/markitdown-ocr"
+  ],
+  "scenes": [
+    {
+      "kind": "hook",
+      "kicker": "DOCUMENT WORKFLOW",
+      "headline": "File se seedha\nusable text.",
+      "speech": [
+        {
+          "text": "वर्ड से कॉपी करते ही हेडिंग और लिस्ट गड़बड़ हो जाती हैं?",
+          "caption": "Word se copy kiya aur list bigad gayi?"
+        },
+        {
+          "text": "एक कमांड में इसे ऐसे टेक्स्ट में बदलो, जो सीधे ए आई चैट में काम आए।",
+          "caption": "Ek command → AI chat ke liye clean text."
+        }
+      ],
+      "beat": "hook"
+    },
+    {
+      "kind": "tool",
+      "kicker": "THE TOOL",
+      "headline": "MarkItDown",
+      "speech": [
+        {
+          "text": "ये है माइक्रोसॉफ्ट का मार्क इट डाउन। ये फाइल से टेक्स्ट निकालकर मार्कडाउन बनाता है।",
+          "caption": "MarkItDown files ko Markdown mein badalta hai."
+        },
+        {
+          "text": "वर्ड, पी डी एफ और पावरपॉइंट, तीनों के लिए सपोर्ट है।",
+          "caption": "Word, PDF aur PowerPoint supported."
+        }
+      ],
+      "beat": "tool"
+    },
+    {
+      "kind": "command",
+      "kicker": "STEP 1  /  RUN",
+      "headline": "Ek command.",
+      "speech": [
+        {
+          "text": "वर्ड के लिए डॉक एक्स वाला ऑप्शन इंस्टॉल करो।",
+          "caption": "Install: pip install \"markitdown[docx]\""
+        },
+        {
+          "text": "अब टर्मिनल में ये कमांड चलाओ। मीटिंग डॉट डॉक एक्स से मीटिंग डॉट एम डी तैयार।",
+          "caption": "meeting.docx → meeting.md"
+        }
+      ],
+      "beat": "method"
+    },
+    {
+      "kind": "result",
+      "kicker": "STEP 2  /  CHECK",
+      "headline": "Text aise dikhega.",
+      "speech": [
+        {
+          "text": "देखो, प्रोजेक्ट चेक इन की हेडिंग और दोनों काम अलग दिख रहे हैं।",
+          "caption": "Heading aur dono tasks clearly dikh rahe hain."
+        },
+        {
+          "text": "अब ये हिस्सा ए आई को दो और बोलो, एक्शन आइटम्स निकालो।",
+          "caption": "AI se bolo: action items nikalo."
+        }
+      ],
+      "beat": "result"
+    },
+    {
+      "kind": "caution",
+      "kicker": "BEFORE YOU SHARE",
+      "headline": "Ek quick check.",
+      "speech": [
+        {
+          "text": "ये लोकल टूल फ्री और ओपन सोर्स है। इस कन्वर्ज़न के लिए ए पी आई की नहीं चाहिए।",
+          "caption": "Free and open source. Is conversion ke liye API key nahi."
+        },
+        {
+          "text": "स्कैन वाली पी डी एफ में टेक्स्ट ना मिले, तो ओ सी आर ट्राय करो।",
+          "caption": "Scanned PDF? Text missing ho toh OCR try karo."
+        }
+      ],
+      "beat": "terms"
+    },
+    {
+      "kind": "cta",
+      "kicker": "TRY IT",
+      "headline": "Agli file par\ntry karo.",
+      "speech": [
+        {
+          "text": "अगली मीटिंग की फाइल पर ट्राय करना है? कमांड के लिए रील सेव कर लो।",
+          "caption": "Agli meeting file ke liye reel save karo."
+        }
+      ],
+      "beat": "cta"
+    }
+  ],
+  "editorial": {
+    "example": "meeting.docx → meeting.md, with Project check-in and two bullets",
+    "free_terms": "Local MIT-licensed CLI; this conversion uses no paid API.",
+    "claims": [
+      {
+        "beat": "tool",
+        "statement": "Supports Word, PDF, and PowerPoint to Markdown with relevant extras.",
+        "source": "https://github.com/microsoft/markitdown/tree/main#readme"
+      },
+      {
+        "beat": "method",
+        "statement": "The CLI writes Markdown to stdout; shell redirection saves it to a file.",
+        "source": "https://github.com/microsoft/markitdown/tree/main#readme"
+      },
+      {
+        "beat": "terms",
+        "statement": "MarkItDown is MIT licensed.",
+        "source": "https://github.com/microsoft/markitdown/blob/main/LICENSE"
+      },
+      {
+        "beat": "terms",
+        "statement": "Scanned PDFs may need OCR to extract text.",
+        "source": "https://github.com/microsoft/markitdown/tree/main/packages/markitdown-ocr"
+      }
+    ]
+  },
+  "trend_aliases": [
+    "markitdown"
+  ],
+  "trend_evidence": []
+}
