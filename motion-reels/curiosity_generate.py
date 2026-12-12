@@ -21,7 +21,7 @@ def generate(topic, category, claims, documents, audit_feedback=""):
     emoji={c:e for e,c in ROTATION}[category]
     shape={"category":category,"title":emoji+" Hindi curiosity question? #Shorts","scenes":[{"beat":b,"speech":[{"text":"Hindi narration","caption":"Hindi caption","visual":"specific animation","claim_ids":["claim ID"]}]} for b in BEATS]}
     prompt=PROMPT+"\n"+json.dumps({"topic":topic,"category":category,"claims":claims,"shape":shape},ensure_ascii=False)
-    feedback=""
+    feedback="Use only facts directly supported by exact evidence excerpts. Avoid unsupported analogies and additional facts. "+audit_feedback
     for name in names[:3]:
         for attempt in range(2):
             try:
@@ -43,6 +43,6 @@ def generate(topic, category, claims, documents, audit_feedback=""):
                 time.sleep(5*(attempt+1))
             except (ValueError,KeyError,IndexError,TypeError,TimeoutError) as e:
                 print(name,"draft rejected",type(e).__name__,str(e)[:200],flush=True)
-                feedback="Correct previous validation error: "+str(e)[:200]
+                feedback="Use only supplied evidence. "+audit_feedback+" Correct previous validation error: "+str(e)[:200]
                 time.sleep(2)
     raise RuntimeError("No valid draft; publishing prohibited")
