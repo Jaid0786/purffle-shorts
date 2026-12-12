@@ -1,0 +1,34 @@
+name: Curiosity editorial test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/curiosity_editorial.py
+      - .github/workflows/curiosity-editorial-test.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd motion-reels
+          python - <<'PY'
+          from curiosity_editorial import validate, BEATS
+          from copy import deepcopy
+          url="https://science.nasa.gov/example"
+          quote="Synthetic evidence excerpt for contract testing only."
+          brief=dict(category="Space & Universe",title="🚀 अंतरिक्ष में क्या है? #Shorts",claims=[dict(id="c1",source=url,quote=quote,statement="Synthetic test")],scenes=[dict(beat=b,speech=[dict(text=" ".join(["परीक्षण"]*15),caption="test",visual="test",claim_ids=["c1"])]) for b in BEATS])
+          assert validate(brief,{url:quote})=="requires_semantic_review_and_render_test"
+          for field,value in [("title","Bad title"),("category","Unknown")]:
+              bad=deepcopy(brief); bad[field]=value
+              try: validate(bad,{url:quote})
+              except (ValueError,KeyError): pass
+              else: raise AssertionError("Invalid brief accepted")
+          bad=deepcopy(brief); bad["scenes"][1]["speech"][0]["claim_ids"]=["unknown"]
+          try: validate(bad,{url:quote})
+          except ValueError: pass
+          else: raise AssertionError("Unknown evidence accepted")
+          print("Editorial contract checks passed")
+          PY
