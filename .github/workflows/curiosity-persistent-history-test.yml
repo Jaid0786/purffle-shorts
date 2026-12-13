@@ -1,0 +1,74 @@
+name: Curiosity persistent history replay test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/curiosity-persistent-history-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: five-audit-review
+          run-id: 49088982043
+          github-token: ${{ github.token }}
+          path: motion-reels/review
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from curiosity_history import reserve
+          from topic_rotation import daily_category
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          day="2026-12-16"
+          category=daily_category(datetime(2026,12,16,9,tzinfo=ZoneInfo("Asia/Kolkata")))
+          rows=[]
+          for p in sorted(Path("review").glob("*.json")):
+              item=json.loads(p.read_text())
+              b=item["brief"]
+              assert b["category"]==category["category"]
+              assert item["audit"]["status"]=="automated_semantic_audit_passed_human_review_pending"
+              rows.append(dict(topic=b["topic"],script=" ".join(x["text"] for s in b["scenes"] for x in s["speech"]),verification="verified"))
+          reserve("history.json",day,rows)
+          Path("rows.json").write_text(json.dumps(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isolated-history-test
+          path: |
+            motion-reels/history.json
+            motion-reels/rows.json
+  replay:
+    needs: reserve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: isolated-history-test
+          path: motion-reels/state
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from curiosity_history import reserve
+          p=Path("state/history.json")
+          rows=json.loads(Path("state/rows.json").read_text())
+          before=p.read_bytes()
+          for day in ("2026-12-16","2026-12-23"):
+              try:
+                  reserve(p,day,rows)
+              except ValueError as e:
+                  print("Correctly rejected:",e)
+              else:
+                  raise AssertionError("Replay accepted")
+              assert p.read_bytes()==before
+          print("Cross-run artifact restoration and replay rejection passed")
+          PY
