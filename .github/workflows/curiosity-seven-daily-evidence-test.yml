@@ -1,0 +1,35 @@
+name: Seven category daily evidence test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/curiosity-seven-daily-evidence-test.yml, motion-reels/curiosity_category_evidence.py]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        category: ["Amazing Science Facts", "Human Psychology & Body", "Space & Universe", "How Things Work", "What If Scenarios", "Hidden History & Mysteries", "Amazing World Facts"]
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: motion-reels
+        env:
+          CATEGORY: ${{ matrix.category }}
+        run: |
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from curiosity_category_evidence import collect
+          from curiosity_history import normalize
+          category=os.environ["CATEGORY"]
+          rows=collect(category)
+          assert len({normalize(r["topic"]) for r in rows})>=5, f"{category}: only {len(rows)} live candidates"
+          Path("daily-evidence.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          print(category, len(rows), "source-screened candidates")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ strategy.job-index }}
+          path: motion-reels/daily-evidence.json
