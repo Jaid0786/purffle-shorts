@@ -1,0 +1,62 @@
+name: Curiosity five-topic semantic audit
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/curiosity-five-audit-test.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: motion-reels
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from curiosity_category_evidence import SOURCES, collect
+          from curiosity_live_evidence import fetch
+          from curiosity_generate import generate
+          from curiosity_audit import audit
+          category="Space & Universe"
+          SOURCES[category] += [
+              ("Exoplanets","https://science.nasa.gov/exoplanets/","planet"),
+              ("Mars","https://science.nasa.gov/mars/","mars"),
+              ("Jupiter","https://science.nasa.gov/jupiter/","jupiter"),
+              ("Saturn","https://science.nasa.gov/saturn/","saturn"),
+              ("Neptune","https://science.nasa.gov/neptune/","neptune")]
+          candidates=collect(category)
+          assert len(candidates)>=5, "Insufficient live topics"
+          out=Path("five-audit-review")
+          out.mkdir(exist_ok=True)
+          topics=set()
+          scripts=set()
+          for item in candidates[:5]:
+              topic=item["topic"]
+              claims=item["claims"]
+              docs={url:fetch(url) for url in {c["source"] for c in claims}}
+              brief=generate(topic,category,claims,docs)
+              try:
+                  report=audit(brief,docs)
+              except ValueError as error:
+                  brief=generate(topic,category,claims,docs,str(error))
+                  report=audit(brief,docs)
+              script=" ".join(p["text"] for s in brief["scenes"] for p in s["speech"])
+              assert topic.casefold() not in topics and script not in scripts
+              topics.add(topic.casefold())
+              scripts.add(script)
+              (out/f"{len(topics)}.json").write_text(json.dumps({"brief":brief,"audit":report},ensure_ascii=False,indent=2))
+          assert len(topics)==5
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: five-audit-review
+          path: motion-reels/five-audit-review/
