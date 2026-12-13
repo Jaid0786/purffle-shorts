@@ -1,10 +1,10 @@
 """Build review candidates from releases published by known upstream projects."""
-from copy import deepcopy
-from datetime import datetime, timedelta
 import json
 import os
-from pathlib import Path
 import re
+from copy import deepcopy
+from datetime import datetime, timedelta
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
