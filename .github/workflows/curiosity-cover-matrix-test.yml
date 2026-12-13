@@ -1,0 +1,46 @@
+name: Curiosity category thumbnail matrix
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/curiosity_assets.py
+      - .github/workflows/curiosity-cover-matrix-test.yml
+permissions:
+  contents: read
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - run: sudo apt-get install -y fonts-dejavu-core
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          from curiosity_assets import write_assets
+          from pathlib import Path
+          from PIL import Image
+          import hashlib
+          categories=['Amazing Science Facts','Human Psychology & Body','Space & Universe','How Things Work','What If Scenarios','Hidden History & Mysteries','Amazing World Facts']
+          topics=['Atoms','Memory','Black holes','Gears','What if Earth stopped spinning','Ancient architecture','Ocean depths']
+          hashes=set()
+          for i,(category,topic) in enumerate(zip(categories,topics)):
+              brief={'category':category,'topic':topic,'title':topic+'? #Shorts','claims':[{'source':'https://example.org'}],'scenes':[{'speech':[{'text':'Synthetic cover test only'}]}]}
+              out=Path('cover-matrix')/str(i)
+              write_assets(brief,out)
+              for p in out.glob('*.jpg'):
+                  with Image.open(p) as im:
+                      assert im.size==(1080,1920)
+                      im.verify()
+                  hashes.add(hashlib.sha256(p.read_bytes()).hexdigest())
+          assert len(hashes)==21
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: category-thumbnail-matrix
+          path: motion-reels/cover-matrix/
+          if-no-files-found: error
