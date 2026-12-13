@@ -11,29 +11,40 @@ on:
         options: [test, youtube-check, slot]
         default: test
 permissions:
-  contents: read
+  contents: write
   actions: read
 concurrency:
   group: curiosity-isolated-dispatch-review
   cancel-in-progress: false
 jobs:
   audit:
+    if: github.ref == 'refs/heads/shorts-curiosity-upgrade' && (github.event_name == 'push' || inputs.mode == 'test' || inputs.mode == 'slot')
+    outputs:
+      slot: ${{ steps.plan.outputs.slot }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: isolated-history-test
-          run-id: 49095060280
-          github-token: ${{ github.token }}
-          path: motion-reels/prior
+      - name: Load isolated persistent state
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/curiosity-state"
+          if [[ -n "$(git ls-remote origin refs/heads/curiosity-production-review-state)" ]]; then
+            git fetch origin refs/heads/curiosity-production-review-state
+            git worktree add --detach "$state" FETCH_HEAD
+          else
+            git worktree add --detach "$state" HEAD
+            git -C "$state" switch --orphan curiosity-production-review-state
+          fi
       - working-directory: motion-reels
+        id: plan
         env:
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           from datetime import datetime
           from curiosity_daily import IST, plan_review
@@ -42,15 +53,22 @@ jobs:
           from curiosity_live_evidence import fetch
           from curiosity_generate import generate
           from curiosity_audit import audit
-          now=datetime(2026,12,20,9,tzinfo=IST)
+          now=datetime.now(IST)
+          if os.environ['EVENT']=='workflow_dispatch' and os.environ['MODE']=='slot':
+              assert now.hour in (9,12,15,18,21) and now.minute<=44, 'Outside IST slot'
+          hour=now.hour if now.hour in (9,12,15,18,21) else 9
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              print(f'slot={(9,12,15,18,21).index(hour)+1}',file=output)
           category=daily_category(now)["category"]
-          state=Path("prior/history.json")
-          history=json.loads(state.read_text())
+          root=Path(os.environ["RUNNER_TEMP"])/"curiosity-state"
+          state=root/"history.json"
+          batch=root/"days"/now.date().isoformat()
+          history=json.loads(state.read_text()) if state.exists() else {}
           excluded=[r["topic"] for batch in history.values() for r in batch]
-          candidates=collect(category,excluded)
+          candidates=[] if batch.exists() else collect(category,excluded)
           out=Path("fresh-review")
           out.mkdir()
-          rows=[]
+          rows=json.loads((batch/"batch.json").read_text()) if batch.exists() else []
           for item in candidates:
               if len(rows)==5:
                   break
@@ -70,9 +88,24 @@ jobs:
               (out/f"{len(rows)}.json").write_text(json.dumps(rows[-1],ensure_ascii=False,indent=2))
           assert len(rows)==5,"Insufficient audited fresh topics"
           plan=plan_review(state,rows,now)
+          assert [r["slot"] for r in plan]==[9,12,15,18,21]
+          assert plan_review(state,rows,now)==plan
+          batch.mkdir(parents=True,exist_ok=True)
+          (batch/"batch.json").write_text(json.dumps(rows,ensure_ascii=False))
+          for i,row in enumerate(rows,1):
+              (out/f"{i}.json").write_text(json.dumps(row,ensure_ascii=False))
           (out/"plan.json").write_text(json.dumps(plan,ensure_ascii=False))
           print("Five fresh audited topics reserved in isolated history")
           PY
+      - name: Persist isolated batch
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/curiosity-state"
+          git -C "$state" add history.json days
+          if ! git -C "$state" diff --cached --quiet; then
+            git -C "$state" -c user.name=review -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Reserve review batch"
+            git -C "$state" push origin HEAD:refs/heads/curiosity-production-review-state
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -82,11 +115,6 @@ jobs:
     needs: audit
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        slot: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -97,7 +125,7 @@ jobs:
       - run: sudo apt-get install -y fonts-noto-core
       - working-directory: motion-reels
         env:
-          SLOT: ${{ matrix.slot }}
+          SLOT: ${{ needs.audit.outputs.slot }}
         run: |
           mkdir -p out/review
           python - <<'PY'
@@ -137,6 +165,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dispatch-video-review-${{ matrix.slot }}
+          name: dispatch-video-review-${{ needs.audit.outputs.slot }}
           path: motion-reels/out/review/
           retention-days: 7
