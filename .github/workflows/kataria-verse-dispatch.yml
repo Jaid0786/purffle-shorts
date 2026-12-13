@@ -415,3 +415,57 @@ jobs:
                   assert calls==['attempt']
               print('Fail-closed persistent local ledger fixture passed; no network calls')
           PY
+
+  cloud-recovery-test:
+    needs: uploader-readiness
+    if: needs.uploader-readiness.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Persist simulated upload intent before any attempt
+        run: |
+          set -euo pipefail
+          ref=refs/heads/curiosity-upload-recovery-test
+          if [[ -n "$(git ls-remote origin "$ref")" ]]; then
+            git fetch origin "$ref"
+            git worktree add --detach "$RUNNER_TEMP/recovery" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/recovery" HEAD
+            git -C "$RUNNER_TEMP/recovery" switch --orphan recovery-test
+          fi
+          cd "$RUNNER_TEMP/recovery"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path("simulated-intent.json")
+          if not p.exists():
+              with p.open("x") as f:
+                  json.dump({"status":"reconciliation_required","run_id":os.environ["GITHUB_RUN_ID"],"simulated":True},f)
+          else:
+              assert json.loads(p.read_text())["status"]=="reconciliation_required"
+          PY
+          git add simulated-intent.json
+          if ! git diff --cached --quiet; then
+            git -c user.name=review -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Persist simulated uncertain upload intent"
+            git push origin HEAD:"$ref"
+          fi
+  cloud-recovery-replay:
+    needs: cloud-recovery-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch origin refs/heads/curiosity-upload-recovery-test
+          git show FETCH_HEAD:simulated-intent.json > /tmp/intent.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          record=json.loads(Path('/tmp/intent.json').read_text())
+          assert record['simulated'] is True
+          assert record['status']=='reconciliation_required'
+          print('Independent runner recovered uncertain intent; upload prohibited pending reconciliation')
+          PY
