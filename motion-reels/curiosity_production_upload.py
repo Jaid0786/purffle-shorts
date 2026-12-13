@@ -53,7 +53,7 @@ def run(video, metadata, state, expected_hash, persist, enabled=False):
     if record:
         raise RuntimeError("Existing intent unresolved; manual reconciliation required")
     save("attempt_pending")
-    vid=pub.publish(video,metadata)
+    vid=pub.publish(video,metadata,resumable=True)
     pub.confirm(vid,auth,channel)
     save("completed",vid)
     return vid
