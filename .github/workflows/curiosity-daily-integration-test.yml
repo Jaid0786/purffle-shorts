@@ -1,0 +1,45 @@
+name: Curiosity daily integration test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/curiosity-daily-integration-test.yml, motion-reels/curiosity_daily.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: five-audit-review
+          run-id: 49088982043
+          github-token: ${{ github.token }}
+          path: motion-reels/review
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime
+          from curiosity_daily import IST, plan_review, select_slot
+          rows=[json.loads(p.read_text()) for p in sorted(Path("review").glob("*.json"))]
+          state=Path("daily-test-state.json")
+          now=datetime(2026,12,16,9,tzinfo=IST)
+          plan=plan_review(state,rows,now)
+          before=state.read_bytes()
+          assert len(plan)==5
+          assert plan_review(state,rows,now)==plan
+          assert state.read_bytes()==before
+          for hour in (9,12,15,18,21):
+              assert select_slot(plan,now.replace(hour=hour))["slot"]==hour
+          for invalid in (now.replace(day=23),now.replace(day=17)):
+              try:
+                  plan_review(state,rows,invalid)
+              except ValueError:
+                  assert state.read_bytes()==before
+              else:
+                  raise AssertionError("Invalid batch accepted")
+          print("Five slots, replay, rotation and cross-day duplicate checks passed")
+          PY
