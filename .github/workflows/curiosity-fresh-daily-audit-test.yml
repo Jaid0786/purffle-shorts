@@ -47,13 +47,13 @@ jobs:
               claims=item["claims"]
               docs={c["source"]:fetch(c["source"]) for c in claims}
               try:
-                  brief=generate(item["topic"],category,claims,docs)
+                  brief=generate(item["topic"],category,claims,docs,"Every explanation, example and takeaway must cite existing claim IDs and directly restate source evidence. Avoid subjective conclusions or unsupported implications.")
                   try:
                       report=audit(brief,docs)
                   except ValueError as error:
-                      brief=generate(item["topic"],category,claims,docs,str(error))
+                      brief=generate(item["topic"],category,claims,docs,str(error)+" Rewrite unsupported takeaway as a direct source-backed fact; include valid claim IDs in every factual beat.")
                       report=audit(brief,docs)
-              except ValueError as error:
+              except (ValueError, RuntimeError) as error:
                   print("Rejected candidate:",item["topic"],str(error))
                   continue
               rows.append({"brief":brief,"audit":report})
