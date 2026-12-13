@@ -23,6 +23,7 @@ jobs:
       slot: ${{ steps.plan.outputs.slot }}
       day: ${{ steps.plan.outputs.day }}
       cached: ${{ steps.plan.outputs.cached }}
+      cached_run: ${{ steps.plan.outputs.cached_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -67,7 +68,9 @@ jobs:
           batch=root/"days"/now.date().isoformat()
           with open(os.environ['GITHUB_OUTPUT'],'a') as output:
               print(f'day={now.date().isoformat()}',file=output)
-              print('cached='+str((batch/f'{hour:02}.rendered.json').exists()).lower(),file=output)
+              marker=batch/f'{hour:02}.rendered.json'
+              print('cached='+str(marker.exists()).lower(),file=output)
+              print('cached_run='+str(json.loads(marker.read_text())['run_id'] if marker.exists() else ''),file=output)
           history=json.loads(state.read_text()) if state.exists() else {}
           excluded=[r["topic"] for batch in history.values() for r in batch]
           candidates=[] if batch.exists() else collect(category,excluded)
@@ -318,16 +321,19 @@ jobs:
 
   uploader-readiness:
     needs: [audit, render]
-    if: always() && needs.audit.result == 'success' && needs.render.result == 'success'
+    if: always() && needs.audit.result == 'success' && (needs.render.result == 'success' || (needs.render.result == 'skipped' && needs.audit.outputs.cached == 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: dispatch-video-review-${{ needs.audit.outputs.slot }}
           path: review
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.audit.outputs.cached_run || github.run_id }}
       - env:
           DAY: ${{ needs.audit.outputs.day }}
           SLOT: ${{ needs.audit.outputs.slot }}
@@ -341,6 +347,9 @@ jobs:
           hour=(9,12,15,18,21)[int(os.environ['SLOT'])-1]
           video=Path('review')/f"curiosity-{os.environ['DAY']}-{hour:02}.mp4"
           meta=Path('review/assets/metadata.json')
+          if not video.exists():
+              import shutil
+              shutil.copyfile(Path('review/final-reel.mp4'),video)
           assert video.is_file() and meta.is_file()
           assert Path('review/assets/youtube-cover.jpg').is_file()
           def fake(req,label):
