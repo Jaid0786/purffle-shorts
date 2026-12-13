@@ -268,3 +268,48 @@ jobs:
           print('Existing dispatch input contract and IST slot list verified:',now.isoformat())
           print('No scheduler mutation or live dispatch performed')
           PY
+
+  upload-integration-test:
+    if: github.ref == 'refs/heads/shorts-curiosity-upgrade'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json,tempfile
+          from pathlib import Path
+          from unittest.mock import patch
+          import youtube_publish as pub
+          uploaded=[]
+          def fake(req,label):
+              if label=='Check channel':
+                  return {'items':[{'contentDetails':{'relatedPlaylists':{'uploads':'fixture'}}}]}
+              if label=='Duplicate check':
+                  return {'items':[{'snippet':{'description':'KV-ID: curiosity-2026-12-13-09','resourceId':{'videoId':'abcdefghijk'}}}]} if uploaded else {'items':[]}
+              if label=='YouTube public upload':
+                  assert b'KV-ID: curiosity-2026-12-13-09' in req.data
+                  assert b'#Shorts' in req.data
+                  uploaded.append(True)
+                  raise TimeoutError('Simulated response lost after server accepted upload')
+              if label=='Verify published video':
+                  return {'items':[{'snippet':{'channelId':'fixture'},'status':{'privacyStatus':'public'}}]}
+              raise AssertionError(label)
+          with tempfile.TemporaryDirectory() as tmp:
+              video=Path(tmp)/'curiosity-2026-12-13-09.mp4'
+              video.write_bytes(b'fixture')
+              meta=Path(tmp)/'metadata.json'
+              meta.write_text(json.dumps({'youtube':{'title':'Test #Shorts','description':'Test','tags':['science']}}))
+              with patch.object(pub,'verify',return_value=('fixture','fixture')),patch.object(pub,'request_json',side_effect=fake):
+                  try:
+                      pub.publish(video,meta)
+                  except TimeoutError:
+                      pass
+                  else:
+                      raise AssertionError('Expected lost response')
+                  assert pub.publish(video,meta)=='abcdefghijk'
+                  assert len(uploaded)==1
+          print('Mock upload payload and recovery with visible remote marker passed; no network or publication')
+          PY
