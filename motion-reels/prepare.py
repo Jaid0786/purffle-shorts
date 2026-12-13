@@ -11,9 +11,8 @@ os.environ.setdefault("MKL_NUM_THREADS", "2")
 import numpy as np
 import soundfile as sf
 import torch
-from kokoro import KPipeline
-
 from editorial import PACING, PRONUNCIATION, speech_parts, validate_brief
+from kokoro import KPipeline
 
 ROOT = Path(__file__).resolve().parent
 FPS = 30
