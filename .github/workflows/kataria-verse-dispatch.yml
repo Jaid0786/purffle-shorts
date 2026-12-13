@@ -424,8 +424,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Persist simulated upload intent before any attempt
-        run: |
+      - run: |
           set -euo pipefail
           ref=refs/heads/curiosity-upload-recovery-test
           if [[ -n "$(git ls-remote origin "$ref")" ]]; then
@@ -435,45 +434,105 @@ jobs:
             git worktree add --detach "$RUNNER_TEMP/recovery" HEAD
             git -C "$RUNNER_TEMP/recovery" switch --orphan recovery-test
           fi
-          cd "$RUNNER_TEMP/recovery"
-          python - <<'PY'
-          import json,os
+          PYTHONPATH=motion-reels python - <<'PY'
+          import os,json,hashlib,subprocess
           from pathlib import Path
-          p=Path("simulated-intent.json")
-          if not p.exists():
-              with p.open("x") as f:
-                  json.dump({"status":"reconciliation_required","run_id":os.environ["GITHUB_RUN_ID"],"simulated":True},f)
-          else:
-              assert json.loads(p.read_text())["status"]=="reconciliation_required"
+          from unittest.mock import patch
+          from functools import partial
+          import curiosity_production_upload as p
+          root=Path(os.environ['RUNNER_TEMP'])
+          v=root/'curiosity-2026-12-13-09.mp4'
+          v.write_bytes(b'fixture')
+          m=root/'metadata.json'
+          m.write_text('{}')
+          s=root/'recovery'/('intent-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']+'.json')
+          digest=hashlib.sha256(v.read_bytes()).hexdigest()
+          persist=partial(p.git_persist,branch='curiosity-upload-recovery-test')
+          def fake(req,label):
+              if label=='Check channel':
+                  return {'items':[{'contentDetails':{'relatedPlaylists':{'uploads':'fixture'}}}]}
+              assert label=='Duplicate check'
+              return {'items':[]}
+          def lost(*args):
+              remote=subprocess.check_output(['git','-C',str(s.parent),'show','HEAD:'+s.name])
+              assert json.loads(remote)['status']=='attempt_pending'
+              raise TimeoutError('Lost response')
+          with patch.object(p.pub,'verify',return_value=('fake','fake')),patch.object(p.pub,'request_json',side_effect=fake),patch.object(p.pub,'publish',side_effect=lost) as upload:
+              try:
+                  p.run(v,m,s,digest,persist,True)
+              except TimeoutError:
+                  pass
+              else:
+                  raise AssertionError('Expected interruption')
+              assert upload.call_count==1
+              try:
+                  p.run(v,m,s,digest,persist,True)
+              except RuntimeError:
+                  pass
+              else:
+                  raise AssertionError('Unsafe retry')
+              assert upload.call_count==1
+              try:
+                  p.run(v,m,root/'failed.json',digest,lambda _: (_ for _ in ()).throw(OSError('Persistence failed')),True)
+              except OSError:
+                  pass
+              else:
+                  raise AssertionError('Expected persistence failure')
+              assert upload.call_count==1
+          print('Production intent persisted; interruption and failed persistence block uploads')
           PY
-          git add simulated-intent.json
-          if ! git diff --cached --quiet; then
-            git -c user.name=review -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Persist simulated uncertain upload intent"
-            git push origin HEAD:"$ref"
-          fi
   cloud-recovery-replay:
     needs: cloud-recovery-test
     if: always() && needs.cloud-recovery-test.result == 'success'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - run: |
+          set -euo pipefail
           git fetch origin refs/heads/curiosity-upload-recovery-test
-          git show FETCH_HEAD:simulated-intent.json > /tmp/intent.json
-          python - <<'PY'
-          import json
+          git worktree add --detach "$RUNNER_TEMP/recovery" FETCH_HEAD
+          PYTHONPATH=motion-reels python - <<'PY'
+          import os,json,hashlib
           from pathlib import Path
-          record=json.loads(Path('/tmp/intent.json').read_text())
-          assert record['simulated'] is True
-          assert record['status']=='reconciliation_required'
-          print('Independent runner recovered uncertain intent; upload prohibited pending reconciliation')
+          from unittest.mock import patch
+          from functools import partial
+          import curiosity_production_upload as p
+          root=Path(os.environ['RUNNER_TEMP'])
+          v=root/'curiosity-2026-12-13-09.mp4'
+          v.write_bytes(b'fixture')
+          m=root/'metadata.json'
+          m.write_text('{}')
+          s=root/'recovery'/('intent-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']+'.json')
+          digest=hashlib.sha256(v.read_bytes()).hexdigest()
+          assert json.loads(s.read_text())['status']=='attempt_pending'
+          persist=partial(p.git_persist,branch='curiosity-upload-recovery-test')
+          visible=False
+          def fake(req,label):
+              if label=='Check channel':
+                  return {'items':[{'contentDetails':{'relatedPlaylists':{'uploads':'fixture'}}}]}
+              assert label=='Duplicate check'
+              return {'items':[{'snippet':{'description':'KV-ID: '+v.stem,'resourceId':{'videoId':'abcdefghijk'}}}]} if visible else {'items':[]}
+          with patch.object(p.pub,'verify',return_value=('fake','fake')),patch.object(p.pub,'request_json',side_effect=fake),patch.object(p.pub,'confirm'),patch.object(p.pub,'publish',side_effect=AssertionError('Duplicate upload')) as upload:
+              for expected,error in [('bad',ValueError),(digest,RuntimeError)]:
+                  try:
+                      p.run(v,m,s,expected,persist,True)
+                  except error:
+                      pass
+                  else:
+                      raise AssertionError('Expected safe rejection')
+              visible=True
+              assert p.run(v,m,s,digest,persist,True)=='abcdefghijk'
+              assert json.loads(s.read_text())['status']=='completed'
+              assert p.run(v,m,s,digest,persist,True)=='abcdefghijk'
+              assert upload.call_count==0
+          print('Independent runner verified SHA, delayed marker, reconciliation and completed replay')
           PY
 
   guarded-production-upload:
-    needs: [audit, render, uploader-readiness]
-    if: always() && github.ref == 'refs/heads/shorts-curiosity-upgrade' && github.event_name == 'workflow_dispatch' && inputs.mode == 'slot' && vars.KV_CURIOSITY_UPLOAD_ENABLED == 'true' && needs.audit.result == 'success' && needs.uploader-readiness.result == 'success'
+    needs: [audit, render, uploader-readiness, cloud-recovery-replay]
+    if: always() && github.ref == 'refs/heads/shorts-curiosity-upgrade' && github.event_name == 'workflow_dispatch' && inputs.mode == 'slot' && vars.KV_CURIOSITY_UPLOAD_ENABLED == 'true' && needs.cloud-recovery-replay.result == 'success' && needs.audit.result == 'success' && needs.uploader-readiness.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
