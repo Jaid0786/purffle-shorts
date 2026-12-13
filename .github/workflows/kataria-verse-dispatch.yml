@@ -168,3 +168,40 @@ jobs:
           name: dispatch-video-review-${{ needs.audit.outputs.slot }}
           path: motion-reels/out/review/
           retention-days: 7
+
+  duplicate-upload-test:
+    if: github.ref == 'refs/heads/shorts-curiosity-upgrade'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json
+          import tempfile
+          from pathlib import Path
+          from unittest.mock import patch
+          import youtube_publish as pub
+          calls=[]
+          def fake(request,label):
+              calls.append(label)
+              if label=="Check channel":
+                  return {"items":[{"contentDetails":{"relatedPlaylists":{"uploads":"test"}}}]}
+              if label=="Duplicate check":
+                  return {"items":[{"snippet":{"description":"KV-ID: curiosity-2026-12-13-09","resourceId":{"videoId":"abcdefghijk"}}}]}
+              if label=="Verify published video":
+                  return {"items":[{"snippet":{"channelId":"test-channel"},"status":{"privacyStatus":"public"}}]}
+              raise AssertionError("Unexpected network/upload operation: "+label)
+          with tempfile.TemporaryDirectory() as tmp:
+              video=Path(tmp)/"curiosity-2026-12-13-09.mp4"
+              video.write_bytes(b"fixture")
+              meta=Path(tmp)/"metadata.json"
+              meta.write_text(json.dumps({"youtube":{"title":"test","description":"test"}}))
+              with patch.object(pub,"verify",return_value=("fake","test-channel")),patch.object(pub,"request_json",side_effect=fake):
+                  assert pub.publish(video,meta)=="abcdefghijk"
+                  assert pub.publish(video,meta)=="abcdefghijk"
+              assert calls==["Check channel","Duplicate check","Verify published video"]*2
+          print("Duplicate marker replay passed; no real upload or network request")
+          PY
