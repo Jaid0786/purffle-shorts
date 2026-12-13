@@ -1,0 +1,67 @@
+name: Curiosity cloud state test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/curiosity-cloud-state-test.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: curiosity-cloud-state-test
+  cancel-in-progress: false
+jobs:
+  persist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: isolated-history-test
+          run-id: 49095060280
+          github-token: ${{ github.token }}
+          path: state-fixture
+      - name: Persist isolated ledger
+        run: |
+          set -euo pipefail
+          branch="curiosity-state-test-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan "$branch"
+          mkdir -p ledger
+          cp state-fixture/history.json ledger/history.json
+          git add ledger/history.json
+          git commit -m "Isolated reservation test"
+          git push origin "HEAD:refs/heads/$branch"
+  verify:
+    needs: persist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: isolated-history-test
+          run-id: 49095060280
+          github-token: ${{ github.token }}
+          path: state-fixture
+      - name: Restore from remote branch and reject replay
+        run: |
+          set -euo pipefail
+          git fetch origin "refs/heads/curiosity-state-test-${GITHUB_RUN_ID}"
+          git show FETCH_HEAD:ledger/history.json > state-fixture/restored.json
+          cmp state-fixture/history.json state-fixture/restored.json
+          PYTHONPATH=motion-reels python - <<'PY'
+          import json
+          from pathlib import Path
+          from curiosity_history import reserve
+          p=Path("state-fixture/restored.json")
+          rows=json.loads(Path("state-fixture/rows.json").read_text())
+          before=p.read_bytes()
+          for day in ("2026-12-16","2026-12-23"):
+              try:
+                  reserve(p,day,rows)
+              except ValueError:
+                  assert p.read_bytes()==before
+              else:
+                  raise AssertionError("Replay accepted")
+          print("Remote git state restored; duplicate reservations rejected")
+          PY
