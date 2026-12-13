@@ -469,3 +469,56 @@ jobs:
           assert record['status']=='reconciliation_required'
           print('Independent runner recovered uncertain intent; upload prohibited pending reconciliation')
           PY
+
+  guarded-production-upload:
+    needs: [audit, render, uploader-readiness]
+    if: always() && github.ref == 'refs/heads/shorts-curiosity-upgrade' && github.event_name == 'workflow_dispatch' && inputs.mode == 'slot' && vars.KV_CURIOSITY_UPLOAD_ENABLED == 'true' && needs.audit.result == 'success' && needs.uploader-readiness.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dispatch-video-review-${{ needs.audit.outputs.slot }}
+          path: review
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.audit.outputs.cached_run || github.run_id }}
+      - name: Load validated render and durable upload state
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/curiosity-production-review-state
+          git worktree add --detach "$RUNNER_TEMP/validated" FETCH_HEAD
+          ref=refs/heads/curiosity-live-upload-state
+          if [[ -n "$(git ls-remote origin "$ref")" ]]; then
+            git fetch origin "$ref"
+            git worktree add --detach "$RUNNER_TEMP/upload-state" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/upload-state" HEAD
+            git -C "$RUNNER_TEMP/upload-state" switch --orphan upload-state
+          fi
+      - name: Guarded upload
+        env:
+          DAY: ${{ needs.audit.outputs.day }}
+          SLOT: ${{ needs.audit.outputs.slot }}
+          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
+          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
+          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
+          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
+        run: |
+          python - <<'PY'
+          import os,json,sys,shutil
+          from pathlib import Path
+          sys.path.insert(0,'motion-reels')
+          from curiosity_production_upload import run,git_persist
+          hour=(9,12,15,18,21)[int(os.environ['SLOT'])-1]
+          day=os.environ['DAY']
+          root=Path(os.environ['RUNNER_TEMP'])
+          marker=json.loads((root/'validated'/'days'/day/f'{hour:02}.rendered.json').read_text())
+          assert marker['status']=='review_rendered_not_uploaded'
+          video=Path('review')/f'curiosity-{day}-{hour:02}.mp4'
+          if not video.exists():
+              shutil.copyfile('review/final-reel.mp4',video)
+          run(video,Path('review/assets/metadata.json'),root/'upload-state'/f'{video.stem}.json',marker['sha256'],git_persist,enabled=True)
+          PY
