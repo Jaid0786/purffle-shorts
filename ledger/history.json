@@ -1,0 +1,29 @@
+{
+  "2026-12-16": [
+    {
+      "topic": "Black holes",
+      "script_sha256": "5dddc05959bb3694148cf3b91c6b599fcd9f4fd6779e0a6dee67303fe771f892",
+      "status": "reserved"
+    },
+    {
+      "topic": "Stars",
+      "script_sha256": "add5c7dfce62c2cc5d8f760bc427646411f53dcec2e52b5797360087fa35384a",
+      "status": "reserved"
+    },
+    {
+      "topic": "Exoplanets",
+      "script_sha256": "81bf8ee706a517d835488248e8a3213520666636a1b6d6f9f8793054e784e3ba",
+      "status": "reserved"
+    },
+    {
+      "topic": "Mars",
+      "script_sha256": "77489113e81771381fb6b9c3177acd73466482696abfd7a80f132ae51275600c",
+      "status": "reserved"
+    },
+    {
+      "topic": "Jupiter",
+      "script_sha256": "e656bed6e0acc51f7cdb5e6bb77cfb3debc7490fb9f7ceda97cf145cf269cbec",
+      "status": "reserved"
+    }
+  ]
+}
