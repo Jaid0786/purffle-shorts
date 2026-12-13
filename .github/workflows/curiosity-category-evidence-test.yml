@@ -1,0 +1,38 @@
+name: Curiosity seven-category live evidence test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/curiosity_category_evidence.py
+      - .github/workflows/curiosity-category-evidence-test.yml
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from curiosity_category_evidence import SOURCES, collect
+          report={}
+          for category in SOURCES:
+              try:
+                  report[category]=collect(category)
+              except ValueError as error:
+                  report[category]={"error":str(error)}
+          Path("category-evidence.json").write_text(json.dumps(report,indent=2))
+          assert all(isinstance(v,list) and v for v in report.values()), report.keys()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: category-live-evidence
+          path: motion-reels/category-evidence.json
