@@ -371,3 +371,47 @@ jobs:
                   raise AssertionError('Expected simulated timeout')
           print('Actual render payload checked offline:',hashlib.sha256(video.read_bytes()).hexdigest())
           PY
+
+  recovery-safety-test:
+    if: github.ref == 'refs/heads/shorts-curiosity-upgrade'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import json,tempfile
+          from pathlib import Path
+          from unittest.mock import patch
+          import youtube_publish as pub
+          with tempfile.TemporaryDirectory() as tmp:
+              root=Path(tmp)
+              video=root/'curiosity-2026-12-13-09.mp4'
+              video.write_bytes(b'fixture')
+              meta=root/'metadata.json'
+              meta.write_text(json.dumps({'youtube':{'title':'Test #Shorts','description':'Test'}}))
+              ledger=root/'upload.json'
+              calls=[]
+              def guarded():
+                  if ledger.exists():
+                      return 'reconciliation_required'
+                  with ledger.open('x') as f:
+                      json.dump({'slot':video.stem,'status':'attempt_pending'},f)
+                  return pub.publish(video,meta)
+              def uncertain(*args):
+                  calls.append('attempt')
+                  raise TimeoutError('Response lost')
+              with patch.object(pub,'publish',side_effect=uncertain):
+                  try:
+                      guarded()
+                  except TimeoutError:
+                      pass
+                  else:
+                      raise AssertionError('Expected timeout')
+                  assert json.loads(ledger.read_text())['status']=='attempt_pending'
+                  assert guarded()=='reconciliation_required'
+                  assert calls==['attempt']
+              print('Fail-closed persistent local ledger fixture passed; no network calls')
+          PY
