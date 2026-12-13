@@ -1,218 +1,142 @@
 name: KATARIA VERSE review dispatch
-
 on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/kataria-verse-dispatch.yml]
   workflow_dispatch:
     inputs:
       mode:
-        description: Render test videos, verify YouTube OAuth, or publish current IST slot
+        description: Curiosity review only; no upload
         type: choice
         options: [test, youtube-check, slot]
         default: test
-
 permissions:
   contents: read
-
+  actions: read
 concurrency:
-  group: kataria-verse-review-dispatch
+  group: curiosity-isolated-dispatch-review
   cancel-in-progress: false
-
 jobs:
-  test:
-    if: inputs.mode == 'test'
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: isolated-history-test
+          run-id: 49095060280
+          github-token: ${{ github.token }}
+          path: motion-reels/prior
+      - working-directory: motion-reels
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime
+          from curiosity_daily import IST, plan_review
+          from topic_rotation import daily_category
+          from curiosity_category_evidence import collect
+          from curiosity_live_evidence import fetch
+          from curiosity_generate import generate
+          from curiosity_audit import audit
+          now=datetime(2026,12,20,9,tzinfo=IST)
+          category=daily_category(now)["category"]
+          state=Path("prior/history.json")
+          history=json.loads(state.read_text())
+          excluded=[r["topic"] for batch in history.values() for r in batch]
+          candidates=collect(category,excluded)
+          out=Path("fresh-review")
+          out.mkdir()
+          rows=[]
+          for item in candidates:
+              if len(rows)==5:
+                  break
+              claims=item["claims"]
+              docs={c["source"]:fetch(c["source"]) for c in claims}
+              try:
+                  brief=generate(item["topic"],category,claims,docs,"Every explanation, example and takeaway must cite existing claim IDs and directly restate source evidence. Avoid subjective conclusions or unsupported implications.")
+                  try:
+                      report=audit(brief,docs)
+                  except ValueError as error:
+                      brief=generate(item["topic"],category,claims,docs,str(error)+" Rewrite unsupported takeaway as a direct source-backed fact; include valid claim IDs in every factual beat.")
+                      report=audit(brief,docs)
+              except (ValueError, RuntimeError) as error:
+                  print("Rejected candidate:",item["topic"],str(error))
+                  continue
+              rows.append({"brief":brief,"audit":report})
+              (out/f"{len(rows)}.json").write_text(json.dumps(rows[-1],ensure_ascii=False,indent=2))
+          assert len(rows)==5,"Insufficient audited fresh topics"
+          plan=plan_review(state,rows,now)
+          (out/"plan.json").write_text(json.dumps(plan,ensure_ascii=False))
+          print("Five fresh audited topics reserved in isolated history")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dispatch-audited-review
+          path: motion-reels/fresh-review/
+  render:
+    needs: audit
     runs-on: ubuntu-latest
     timeout-minutes: 40
-
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        slot: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
-
-      - uses: ./.github/actions/kataria-review-runtime
-
-      - name: Render five approval-only videos
-        working-directory: motion-reels
-        run: python daily_review.py --output out/daily
-
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: kataria-verse-five-reel-test
-          path: motion-reels/out/daily/
-          retention-days: 2
-          if-no-files-found: error
-
-  youtube-check:
-    if: inputs.mode == 'youtube-check'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Verify YouTube OAuth and channel
-        env:
-          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
-          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
-          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
-          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
-        run: python3 motion-reels/youtube_check.py
-
-  slot:
-    if: inputs.mode == 'slot' && vars.KV_EXTERNAL_DISPATCH_ENABLED == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    permissions:
-      contents: write
-
-    env:
-      KV_RESEARCH_TOKEN: ${{ github.token }}
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Load review history
-        id: history
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          read -r day clock < <(TZ=Asia/Kolkata date '+%F %H-%M')
-          hour=${clock%-*}
-          minute=${clock#*-}
-
-          case "$hour" in
-            09|12|15|18|21) ;;
-            *) echo 'Outside IST slot'; exit 1;;
-          esac
-
-          [[ 10#$minute -le 44 ]] || {
-            echo 'Outside IST slot'
-            exit 1
-          }
-
-          state="$RUNNER_TEMP/kv-history"
-          remote=$(git ls-remote origin refs/heads/kv-render-state)
-
-          if [[ -n "$remote" ]]; then
-            git fetch --no-tags origin refs/heads/kv-render-state
-            git worktree add --detach "$state" FETCH_HEAD
-          else
-            git worktree add --detach "$state" HEAD
-            git -C "$state" switch --orphan kv-render-state
-          fi
-
-          echo "day=$day" >> "$GITHUB_OUTPUT"
-          echo "hour=$hour" >> "$GITHUB_OUTPUT"
-
-          if [[ -f "$state/days/$day/$hour.done" ]]; then
-            echo 'already_done=true' >> "$GITHUB_OUTPUT"
-          fi
-
+          name: dispatch-audited-review
+          path: motion-reels/review
       - uses: ./.github/actions/kataria-review-runtime
-        if: steps.history.outputs.already_done != 'true'
-
-      - name: Freeze evidence and slot plan
-        if: steps.history.outputs.already_done != 'true'
+      - run: sudo apt-get install -y fonts-noto-core
+      - working-directory: motion-reels
         env:
-          DAY: ${{ steps.history.outputs.day }}
+          SLOT: ${{ matrix.slot }}
         run: |
-          set -euo pipefail
-
-          state="$RUNNER_TEMP/kv-history"
-          day_out="$GITHUB_WORKSPACE/motion-reels/out/daily/$DAY"
-
-          mkdir -p "$day_out" "$state/days/$DAY"
-
-          if [[ -f "$state/days/$DAY/research.json" ]]; then
-            cp -R "$state/days/$DAY/briefs" "$state/days/$DAY/research.json" "$day_out/"
-          fi
-
-          (
-            cd motion-reels
-            python daily_review.py \
-              --output out/daily \
-              --live-releases \
-              --history "$state/days" \
-              --external-slot \
-              --plan-only
-          )
-
-          cp -R "$day_out/briefs" "$day_out/research.json" "$state/days/$DAY/"
-
-          git -C "$state" add "days/$DAY/briefs" "days/$DAY/research.json"
-
-          if ! git -C "$state" diff --cached --quiet; then
-            git -C "$state" \
-              -c user.name='KATARIA VERSE review' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m "Reserve KATARIA VERSE review topics for $DAY"
-
-            git -C "$state" push origin HEAD:refs/heads/kv-render-state
-          fi
-
-      - name: Render current video
-        if: steps.history.outputs.already_done != 'true'
-        working-directory: motion-reels
-        env:
-          SLOT_HOUR: ${{ steps.history.outputs.hour }}
-          SLOT_DAY: ${{ steps.history.outputs.day }}
-        run: |
-          python daily_review.py \
-            --output out/daily \
-            --live-releases \
-            --history "$RUNNER_TEMP/kv-history/days" \
-            --external-slot \
-            --expected-slot "$SLOT_DAY/$SLOT_HOUR"
-
+          mkdir -p out/review
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from curiosity_live_evidence import fetch
+          from curiosity_prepare import prepare
+          item=json.loads(Path("review",os.environ["SLOT"]+".json").read_text())
+          assert item["audit"]["status"]=="automated_semantic_audit_passed_human_review_pending"
+          b=item["brief"]
+          root=Path("out/review")
+          p=root/"brief.json"
+          p.write_text(json.dumps(b,ensure_ascii=False))
+          (root/"audit.json").write_text(json.dumps(item["audit"],ensure_ascii=False))
+          prepare(p,{c["source"]:fetch(c["source"]) for c in b["claims"]})
+          PY
+          python curiosity_assets.py out/review/brief.json out/review/assets
+          npx remotion render src/curiosity.jsx CuriosityDemo out/review/final-reel.mp4 --concurrency=2
+          ffprobe -v error -show_streams -show_format -of json out/review/final-reel.mp4 > out/review/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          root=Path("out/review")
+          p=json.loads((root/"probe.json").read_text())
+          v=next(s for s in p["streams"] if s["codec_type"]=="video")
+          assert (v["width"],v["height"])==(1080,1920)
+          assert 30<=float(p["format"]["duration"])<=60.1
+          assert any(s["codec_type"]=="audio" for s in p["streams"])
+          yt=json.loads((root/"assets/metadata.json").read_text())["youtube"]
+          assert len(yt["title"])<=100 and yt["title"].endswith("#Shorts")
+          assert yt["description"] and yt["tags"] and yt["hashtags"]
+          for platform in ("youtube","instagram","facebook"):
+              with Image.open(root/"assets"/f"{platform}-cover.jpg") as im:
+                  assert im.size==(1080,1920)
+          PY
       - uses: actions/upload-artifact@v4
-        if: steps.history.outputs.already_done != 'true'
+        if: always()
         with:
-          name: kataria-verse-review-${{ steps.history.outputs.day }}-${{ steps.history.outputs.hour }}
-          path: motion-reels/out/daily/
-          retention-days: 2
-          if-no-files-found: error
-
-      - name: Publish YouTube Short
-        if: steps.history.outputs.already_done != 'true'
-        working-directory: motion-reels
-        env:
-          KV_YOUTUBE_CLIENT_ID: ${{ secrets.KV_YOUTUBE_CLIENT_ID }}
-          KV_YOUTUBE_CLIENT_SECRET: ${{ secrets.KV_YOUTUBE_CLIENT_SECRET }}
-          KV_YOUTUBE_REFRESH_TOKEN: ${{ secrets.KV_YOUTUBE_REFRESH_TOKEN }}
-          KV_YOUTUBE_CHANNEL_ID: ${{ vars.KV_YOUTUBE_CHANNEL_ID }}
-          DAY: ${{ steps.history.outputs.day }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-
-          videos=(out/daily/"$DAY"/*.mp4)
-
-          if [[ ${#videos[@]} -ne 1 ]]; then
-            echo "Expected exactly one video"
-            exit 1
-          fi
-
-          video="${videos[0]}"
-          metadata="${video%.mp4}/metadata.json"
-
-          python youtube_publish.py "$video" "$metadata"
-
-      - name: Record completed review artifact
-        if: steps.history.outputs.already_done != 'true'
-        env:
-          DAY: ${{ steps.history.outputs.day }}
-          HOUR: ${{ steps.history.outputs.hour }}
-        run: |
-          set -euo pipefail
-
-          state="$RUNNER_TEMP/kv-history"
-
-          printf '%s\n' "$GITHUB_RUN_ID" > "$state/days/$DAY/$HOUR.done"
-
-          git -C "$state" add "days/$DAY/$HOUR.done"
-
-          git -C "$state" \
-            -c user.name='KATARIA VERSE review' \
-            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Record KATARIA VERSE published slot $DAY $HOUR IST"
-
-          git -C "$state" push origin HEAD:refs/heads/kv-render-state
+          name: dispatch-video-review-${{ matrix.slot }}
+          path: motion-reels/out/review/
+          retention-days: 7
