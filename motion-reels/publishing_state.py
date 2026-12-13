@@ -1,8 +1,8 @@
 """Schedule review slots and durably reserve a unique platform upload."""
+import sqlite3
 from contextlib import closing
 from datetime import UTC, date, datetime, time
 from pathlib import Path
-import sqlite3
 from zoneinfo import ZoneInfo
 
 from platform_assets import PLATFORMS
