@@ -6,7 +6,8 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import Request
+from urllib.request import Request, urlopen
+from urllib.parse import urlparse
 from uuid import uuid4
 
 from youtube_check import request_json, verify
@@ -15,7 +16,7 @@ API = "https://www.googleapis.com/youtube/v3"
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3/videos"
 
 
-def publish(video, metadata_file):
+def publish(video, metadata_file, resumable=False):
     video = Path(video)
     metadata_file = Path(metadata_file)
 
@@ -95,6 +96,11 @@ def publish(video, metadata_file):
         }
     }
 
+    if resumable:
+        video_id = resumable_upload(video, payload, auth)
+        confirm(video_id, auth, channel_id)
+        return video_id
+
     boundary = uuid4().hex
     separator = f"--{boundary}\r\n".encode()
 
@@ -136,6 +142,31 @@ def publish(video, metadata_file):
         )
 
     confirm(video_id, auth, channel_id)
+    return video_id
+
+
+def resumable_upload(video, payload, auth):
+    """Single resumable session; ambiguous failures are left to durable reconciliation."""
+    size = video.stat().st_size
+    query = urlencode({"part": "snippet,status", "uploadType": "resumable"})
+    req = Request(f"{UPLOAD}?{query}", data=json.dumps(payload).encode(),
+                  headers={**auth, "Content-Type": "application/json",
+                           "X-Upload-Content-Type": "video/mp4",
+                           "X-Upload-Content-Length": str(size)}, method="POST")
+    with urlopen(req, timeout=60) as response:
+        session = response.headers["Location"]
+    parsed = urlparse(session)
+    if parsed.scheme != "https" or parsed.hostname != "www.googleapis.com":
+        raise RuntimeError("Unexpected upload session host")
+    req = Request(session, data=video.read_bytes(), method="PUT",
+                  headers={**auth, "Content-Type": "video/mp4",
+                           "Content-Length": str(size),
+                           "Content-Range": f"bytes 0-{size-1}/{size}"})
+    with urlopen(req, timeout=180) as response:
+        result = json.load(response)
+    video_id = result.get("id", "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+        raise RuntimeError("Ambiguous upload response")
     return video_id
 
 
