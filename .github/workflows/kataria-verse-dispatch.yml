@@ -151,6 +151,8 @@ jobs:
           PY
           python curiosity_assets.py out/review/brief.json out/review/assets
           npx remotion render src/curiosity.jsx CuriosityDemo out/review/final-reel.mp4 --concurrency=2
+          hours=(09 12 15 18 21)
+          cp out/review/final-reel.mp4 "out/review/curiosity-$DAY-${hours[$((SLOT-1))]}.mp4"
           ffprobe -v error -show_streams -show_format -of json out/review/final-reel.mp4 > out/review/probe.json
           python - <<'PY'
           import json
@@ -312,4 +314,51 @@ jobs:
                   assert pub.publish(video,meta)=='abcdefghijk'
                   assert len(uploaded)==1
           print('Mock upload payload and recovery with visible remote marker passed; no network or publication')
+          PY
+
+  uploader-readiness:
+    needs: [audit, render]
+    if: always() && needs.audit.result == 'success' && needs.render.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dispatch-video-review-${{ needs.audit.outputs.slot }}
+          path: review
+      - env:
+          DAY: ${{ needs.audit.outputs.day }}
+          SLOT: ${{ needs.audit.outputs.slot }}
+        run: |
+          python - <<'PY'
+          import os,json,hashlib,sys
+          from pathlib import Path
+          from unittest.mock import patch
+          sys.path.insert(0,'motion-reels')
+          import youtube_publish as pub
+          hour=(9,12,15,18,21)[int(os.environ['SLOT'])-1]
+          video=Path('review')/f"curiosity-{os.environ['DAY']}-{hour:02}.mp4"
+          meta=Path('review/assets/metadata.json')
+          assert video.is_file() and meta.is_file()
+          assert Path('review/assets/youtube-cover.jpg').is_file()
+          def fake(req,label):
+              if label=='Check channel':
+                  return {'items':[{'contentDetails':{'relatedPlaylists':{'uploads':'fixture'}}}]}
+              if label=='Duplicate check':
+                  return {'items':[]}
+              if label=='YouTube public upload':
+                  assert ('KV-ID: '+video.stem).encode() in req.data
+                  assert video.read_bytes() in req.data
+                  raise TimeoutError('Simulated ambiguous upload; stop for reconciliation')
+              raise AssertionError(label)
+          with patch.object(pub,'verify',return_value=('fixture','fixture')),patch.object(pub,'request_json',side_effect=fake):
+              try:
+                  pub.publish(video,meta)
+              except TimeoutError:
+                  print('Ambiguous response: no automatic retry')
+              else:
+                  raise AssertionError('Expected simulated timeout')
+          print('Actual render payload checked offline:',hashlib.sha256(video.read_bytes()).hexdigest())
           PY
