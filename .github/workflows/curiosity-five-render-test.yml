@@ -1,0 +1,72 @@
+name: Curiosity five-video render review
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/curiosity-five-render-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        slot: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: five-audit-review
+          run-id: 49088982043
+          github-token: ${{ github.token }}
+          path: motion-reels/review
+      - uses: ./.github/actions/kataria-review-runtime
+      - run: sudo apt-get install -y fonts-noto-core
+      - working-directory: motion-reels
+        env:
+          SLOT: ${{ matrix.slot }}
+        run: |
+          mkdir -p out/review
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from curiosity_live_evidence import fetch
+          from curiosity_prepare import prepare
+          item=json.loads(Path("review",os.environ["SLOT"]+".json").read_text())
+          assert item["audit"]["status"]=="automated_semantic_audit_passed_human_review_pending"
+          b=item["brief"]
+          root=Path("out/review")
+          p=root/"brief.json"
+          p.write_text(json.dumps(b,ensure_ascii=False))
+          (root/"audit.json").write_text(json.dumps(item["audit"],ensure_ascii=False))
+          prepare(p,{c["source"]:fetch(c["source"]) for c in b["claims"]})
+          PY
+          python curiosity_assets.py out/review/brief.json out/review/assets
+          npx remotion render src/curiosity.jsx CuriosityDemo out/review/final-reel.mp4 --concurrency=2
+          ffprobe -v error -show_streams -show_format -of json out/review/final-reel.mp4 > out/review/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          root=Path("out/review")
+          p=json.loads((root/"probe.json").read_text())
+          v=next(s for s in p["streams"] if s["codec_type"]=="video")
+          assert (v["width"],v["height"])==(1080,1920)
+          assert 30<=float(p["format"]["duration"])<=60.1
+          assert any(s["codec_type"]=="audio" for s in p["streams"])
+          yt=json.loads((root/"assets/metadata.json").read_text())["youtube"]
+          assert len(yt["title"])<=100 and yt["title"].endswith("#Shorts")
+          assert yt["description"] and yt["tags"] and yt["hashtags"]
+          for platform in ("youtube","instagram","facebook"):
+              with Image.open(root/"assets"/f"{platform}-cover.jpg") as im:
+                  assert im.size==(1080,1920)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: five-video-review-${{ matrix.slot }}
+          path: motion-reels/out/review/
+          retention-days: 7
