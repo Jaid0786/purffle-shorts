@@ -28,7 +28,7 @@ def find_releases(repo: str) -> list[dict]:
     token = os.environ.get("KV_RESEARCH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    url = f"https://api.github.com/repos/{repo}/releases?per_page=12"
+    url = f"https://api.github.com/repos/{repo}/releases?per_page=50"
     with urlopen(Request(url, headers=headers), timeout=12) as response:
         value = json.loads(response.read(1_000_000))
     if not isinstance(value, list):
@@ -91,7 +91,7 @@ def release_brief(brief: dict, tool: str, tag: str, link: str, published: dateti
         for part in parts
     )
     result["scenes"][0]["speech"][0] = {
-        "text": f"{SPOKEN_NAMES[tool]} का वर्ज़न {spoken_version} आया। चलो एक काम की ट्रिक देखते हैं।",
+        "text": f"{SPOKEN_NAMES[tool]} का वर्ज़न {spoken_version} देखिए। चलो एक काम की ट्रिक देखते हैं।",
         "caption": f"{tool.title()} {tag}: ek practical workflow."
     }
     result["release_evidence"] = {"repo": UPSTREAMS[tool], "tag": tag, "published_at": date, "source": link}
@@ -130,7 +130,7 @@ def collect(catalog: Path, output: Path, now: datetime) -> dict:
                 continue
             try:
                 published = datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
-                if not now - timedelta(days=45) <= published <= now:
+                if not now - timedelta(days=180) <= published <= now:
                     continue
                 rid = int(release["id"])
             except (AttributeError, KeyError, TypeError, ValueError):
