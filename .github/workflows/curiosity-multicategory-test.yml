@@ -1,0 +1,44 @@
+name: Curiosity multi-category visual smoke test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths:
+      - motion-reels/src/curiosity.jsx
+      - .github/workflows/curiosity-multicategory-test.yml
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-core
+      - working-directory: motion-reels
+        run: npm ci
+      - working-directory: motion-reels
+        run: |
+          mkdir -p public out
+          python - <<'PY'
+          import wave
+          with wave.open('public/voice.wav','wb') as w:
+              w.setparams((1,2,24000,0,'NONE','not compressed'))
+              w.writeframes(bytes(48000*2))
+          PY
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          categories=['Amazing Science Facts','Human Psychology & Body','Space & Universe','How Things Work','What If Scenarios','Hidden History & Mysteries','Amazing World Facts']
+          for i, category in enumerate(categories):
+              data={'category':category,'topic':category,'title':category+'? #Shorts','scenes':[{'start':0,'end':60,'captions':[{'start':0,'end':60,'text':'Visual smoke test','visual':'category motif'}]}]}
+              Path('src/curiosity-timeline.json').write_text(json.dumps(data))
+              subprocess.run(['npx','remotion','still','src/curiosity.jsx','CuriosityDemo',f'out/category-{i}.png','--frame=30'],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seven-category-visual-previews
+          path: motion-reels/out/*.png
+          if-no-files-found: error
