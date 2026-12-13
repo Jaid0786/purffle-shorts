@@ -21,6 +21,8 @@ jobs:
     if: github.ref == 'refs/heads/shorts-curiosity-upgrade' && (github.event_name == 'push' || inputs.mode == 'test' || inputs.mode == 'slot')
     outputs:
       slot: ${{ steps.plan.outputs.slot }}
+      day: ${{ steps.plan.outputs.day }}
+      cached: ${{ steps.plan.outputs.cached }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -63,6 +65,9 @@ jobs:
           root=Path(os.environ["RUNNER_TEMP"])/"curiosity-state"
           state=root/"history.json"
           batch=root/"days"/now.date().isoformat()
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              print(f'day={now.date().isoformat()}',file=output)
+              print('cached='+str((batch/f'{hour:02}.rendered.json').exists()).lower(),file=output)
           history=json.loads(state.read_text()) if state.exists() else {}
           excluded=[r["topic"] for batch in history.values() for r in batch]
           candidates=[] if batch.exists() else collect(category,excluded)
@@ -113,6 +118,7 @@ jobs:
           path: motion-reels/fresh-review/
   render:
     needs: audit
+    if: needs.audit.outputs.cached != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -126,6 +132,7 @@ jobs:
       - working-directory: motion-reels
         env:
           SLOT: ${{ needs.audit.outputs.slot }}
+          DAY: ${{ needs.audit.outputs.day }}
         run: |
           mkdir -p out/review
           python - <<'PY'
@@ -168,6 +175,28 @@ jobs:
           name: dispatch-video-review-${{ needs.audit.outputs.slot }}
           path: motion-reels/out/review/
           retention-days: 7
+      - name: Record validated render after artifact upload
+        env:
+          DAY: ${{ needs.audit.outputs.day }}
+          SLOT: ${{ needs.audit.outputs.slot }}
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/curiosity-production-review-state
+          state="$RUNNER_TEMP/render-state"
+          git worktree add --detach "$state" FETCH_HEAD
+          hours=(09 12 15 18 21)
+          hour=${hours[$((SLOT-1))]}
+          video="motion-reels/out/review/final-reel.mp4"
+          python - "$state/days/$DAY/$hour.rendered.json" "$video" <<'PY'
+          import hashlib,json,os,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          assert not p.exists()
+          p.write_text(json.dumps({'run_id':os.environ['GITHUB_RUN_ID'],'sha256':hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest(),'status':'review_rendered_not_uploaded'}))
+          PY
+          git -C "$state" add days
+          git -C "$state" -c user.name=review -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Record validated review render"
+          git -C "$state" push origin HEAD:refs/heads/curiosity-production-review-state
 
   duplicate-upload-test:
     if: github.ref == 'refs/heads/shorts-curiosity-upgrade'
