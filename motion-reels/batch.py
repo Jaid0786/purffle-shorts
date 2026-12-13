@@ -1,12 +1,12 @@
 """Render a review-only batch of exactly five previously verified reel briefs."""
 import argparse
-from datetime import date, datetime
 import hashlib
 import json
 import os
 import re
 import subprocess
 import time
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
