@@ -41,6 +41,10 @@ def run(video, metadata, state, expected_hash, persist, enabled=False):
             if marker in snippet.get("description","").splitlines():
                 vid=snippet["resourceId"]["videoId"]
                 pub.confirm(vid,auth,channel)
+                if record and record["status"] == "completed":
+                    if record["video_id"] != vid:
+                        raise RuntimeError("Completed ledger conflict")
+                    return vid
                 save("completed",vid)
                 return vid
         if not result.get("nextPageToken"):
@@ -54,11 +58,11 @@ def run(video, metadata, state, expected_hash, persist, enabled=False):
     save("completed",vid)
     return vid
 
-def git_persist(path):
+def git_persist(path, branch="curiosity-live-upload-state"):
     root=path.parent
     subprocess.run(["git","-C",str(root),"add",path.name],check=True)
     subprocess.run(["git","-C",str(root),"-c","user.name=review","-c",
         "user.email=41898282+github-actions[bot]@users.noreply.github.com",
         "commit","-m","Persist upload ledger"],check=True)
     subprocess.run(["git","-C",str(root),"push","origin",
-        "HEAD:refs/heads/curiosity-live-upload-state"],check=True)
+        "HEAD:refs/heads/"+branch],check=True)
