@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Curiosity review only; no upload
+        description: Curiosity review or guarded scheduled upload
         type: choice
         options: [test, youtube-check, slot]
         default: test
@@ -588,6 +588,23 @@ jobs:
           path: review
           github-token: ${{ github.token }}
           run-id: ${{ needs.audit.outputs.cached_run || github.run_id }}
+      - name: Reject slots already reserved by legacy automation
+        env:
+          DAY: ${{ needs.audit.outputs.day }}
+          SLOT: ${{ needs.audit.outputs.slot }}
+        run: |
+          set -euo pipefail
+          hours=(09 12 15 18 21)
+          hour=${hours[$((SLOT-1))]}
+          git fetch origin refs/heads/kv-render-state
+          if git cat-file -e "FETCH_HEAD:days/$DAY/$hour.done" 2>/dev/null; then
+            echo 'Legacy slot already published; refusing duplicate'
+            exit 1
+          fi
+          if git cat-file -e "FETCH_HEAD:days/$DAY/research.json" 2>/dev/null; then
+            echo 'Legacy daily reservation exists; cutover requires a fresh IST day'
+            exit 1
+          fi
       - name: Load validated render and durable upload state
         run: |
           set -euo pipefail
