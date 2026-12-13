@@ -40,5 +40,5 @@ def validate(brief, documents):
                 raise ValueError("Missing evidence reference")
             words+=len(phrase["text"].split())
     if not 80<=words<=120:
-        raise ValueError("Narration outside word target")
+        raise ValueError(f"Narration outside word target: actual {words} whitespace-separated words; required 80–120; target 100; adjust by {100-words:+d} words")
     return "requires_semantic_review_and_render_test"
