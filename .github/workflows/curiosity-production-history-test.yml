@@ -1,0 +1,66 @@
+name: Curiosity production history integration
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/curiosity-production-history-test.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: curiosity-review-history
+  cancel-in-progress: false
+jobs:
+  reserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fresh-daily-audit-review
+          run-id: 49104719390
+          github-token: ${{ github.token }}
+          path: motion-reels/review
+      - name: Reserve audited batch against durable history
+        run: |
+          set -euo pipefail
+          branch=curiosity-review-history
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin "$branch"; then
+            git fetch origin "$branch"
+            git worktree add --detach "$RUNNER_TEMP/ledger" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/ledger" HEAD
+            git -C "$RUNNER_TEMP/ledger" switch --orphan "$branch"
+          fi
+          export LEDGER="$RUNNER_TEMP/ledger"
+          cd motion-reels
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from datetime import datetime
+          from curiosity_daily import IST,plan_review
+          root=Path(os.environ["LEDGER"])
+          state=root/"history.json"
+          rows=[json.loads(p.read_text()) for p in sorted(Path("review").glob("[1-5].json"))]
+          now=datetime(2026,12,20,9,tzinfo=IST)
+          plan=plan_review(state,rows,now)
+          before=state.read_bytes()
+          assert plan_review(state,rows,now)==plan
+          assert state.read_bytes()==before
+          try:
+              plan_review(state,rows,now.replace(day=27))
+          except ValueError:
+              assert state.read_bytes()==before
+          else:
+              raise AssertionError("Duplicate accepted")
+          print("Durable review reservation verified")
+          PY
+          git -C "$LEDGER" add history.json
+          if ! git -C "$LEDGER" diff --cached --quiet; then
+            git -C "$LEDGER" commit -m "Reserve audited review batch"
+          fi
+          git -C "$LEDGER" push origin "HEAD:refs/heads/$branch"
+          git fetch origin "$branch"
+          git show FETCH_HEAD:history.json > "$RUNNER_TEMP/remote.json"
+          cmp "$LEDGER/history.json" "$RUNNER_TEMP/remote.json"
