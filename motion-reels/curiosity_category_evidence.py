@@ -227,6 +227,17 @@ for category, candidates in {
 }.items():
     SOURCES[category].extend(candidates)
 
+SOURCES["Amazing Science Facts"].extend([
+    ("Subatomic particles","https://home.cern/science/physics/subatomic-particles/","quarks"),
+    ("Fundamental forces","https://home.cern/science/physics/standard-model/","force"),
+    ("Doubly charmed particle","https://home.cern/lhcb-collaboration-discovers-new-proton-particle/","quark"),
+])
+SOURCES["How Things Work"].extend([
+    ("Lidar mapping","https://oceanservice.noaa.gov/facts/lidar.html","lidar"),
+    ("Remote sensing","https://oceanservice.noaa.gov/facts/remotesensing.html","sensor"),
+    ("Acoustic backscatter","https://oceanservice.noaa.gov/facts/backscatter.html","backscatter"),
+])
+
 def collect(category, excluded=()):
     excluded={x.casefold().strip() for x in excluded}
     results=[]
