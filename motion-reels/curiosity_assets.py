@@ -89,7 +89,71 @@ def generate_metadata(brief):
     }
 
 
-def create_cover(topic, platform, path):
+def draw_motif(draw, topic, category, accent, seed):
+    import math
+    x, y = 540, 800
+    def ring(rx, ry, color=accent, width=6):
+        draw.ellipse((x-rx,y-ry,x+rx,y+ry), outline=color, width=width)
+    def dot(px, py, r):
+        draw.ellipse((px-r,py-r,px+r,py+r), fill=accent)
+    if "black hole" in topic.lower():
+        for r in range(180, 360, 18):
+            ring(r, r//3, "#F5A65B", 5)
+        draw.ellipse((380,640,700,960),fill="#020305",outline=accent,width=8)
+    elif category == "Amazing Science Facts":
+        for angle in (0,60,120):
+            points=[]
+            for i in range(121):
+                t=i*math.tau/120
+                a=math.radians(angle)
+                u,v=320*math.cos(t),105*math.sin(t)
+                points.append((x+u*math.cos(a)-v*math.sin(a),y+u*math.sin(a)+v*math.cos(a)))
+            draw.line(points,fill=accent,width=8)
+        dot(x,y,55)
+    elif category == "Human Psychology & Body":
+        for i in range(12):
+            a=i*math.tau/12
+            px,py=x+300*math.cos(a),y+300*math.sin(a)
+            draw.line((x,y,px,py),fill=accent,width=6)
+            dot(px,py,22)
+        dot(x,y,85)
+    elif category == "Space & Universe":
+        for r in (130,230,330):
+            ring(r,r//2)
+            a=(seed%360)*math.pi/180+r
+            dot(x+r*math.cos(a),y+r/2*math.sin(a),25)
+        dot(x,y,65)
+    elif category == "How Things Work":
+        points=[]
+        for i in range(64):
+            a=i*math.tau/64
+            r=320 if i%4 in (1,2) else 265
+            points.append((x+r*math.cos(a),y+r*math.sin(a)))
+        draw.polygon(points,fill=accent)
+        draw.ellipse((x-190,y-190,x+190,y+190),fill="#101B30")
+        ring(100,100)
+    elif category == "What If Scenarios":
+        for r in (160,240,320):
+            ring(r,r)
+        draw.text((x,y),"?",font=ImageFont.truetype("DejaVuSans-Bold.ttf",300),fill=accent,anchor="mm")
+    elif category == "Hidden History & Mysteries":
+        draw.polygon([(210,620),(540,420),(870,620)],outline=accent,width=9)
+        for px in (280,450,620,790):
+            draw.rectangle((px-35,650,px+35,1060),fill=accent)
+        draw.rectangle((200,1060,880,1100),fill=accent)
+    else:
+        ring(310,310)
+        for r in (90,180,260):
+            ring(r,310)
+        for r in (100,200,300):
+            ring(310,r//3)
+    # A topic-derived constellation distinguishes covers within a category.
+    for i in range(7):
+        a=(seed%360+i*51)*math.pi/180
+        dot(x+390*math.cos(a),y+390*math.sin(a),5+(seed+i)%8)
+
+
+def create_cover(topic, platform, path, category='Amazing World Facts'):
     width, height = 1080, 1920
 
     seed = int(hashlib.sha256(
@@ -119,20 +183,7 @@ def create_cover(topic, platform, path):
             fill="#64748B"
         )
 
-    for radius in range(100, 430, 24):
-        draw.ellipse(
-            (540-radius, 800-radius,
-             540+radius, 800+radius),
-            outline=accent,
-            width=3
-        )
-
-    draw.ellipse(
-        (370, 630, 710, 970),
-        fill="#020305",
-        outline=accent,
-        width=8
-    )
+    draw_motif(draw, topic, category, accent, seed)
 
     draw.text(
         (540, 150), BRAND,
@@ -190,7 +241,8 @@ def write_assets(brief, destination):
         create_cover(
             brief["topic"],
             platform,
-            destination / f"{platform}-cover.jpg"
+            destination / f"{platform}-cover.jpg",
+            brief["category"]
         )
 
     (destination / "metadata.json").write_text(
