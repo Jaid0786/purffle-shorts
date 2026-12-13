@@ -8,8 +8,8 @@ SOURCES = {
     "Human Psychology & Body": [("Stress","https://www.nimh.nih.gov/health/publications/so-stressed-out-fact-sheet","stress"),("Depression","https://www.nimh.nih.gov/health/topics/depression","depression")],
     "Space & Universe": [("Black holes","https://science.nasa.gov/universe/black-holes/","black hole"),("Stars","https://science.nasa.gov/universe/stars/","star")],
     "How Things Work": [("Particle accelerators","https://home.cern/science/accelerators","accelerator"),("Particle detectors","https://home.cern/science/experiments/how-detector-works","detector")],
-    "What If Scenarios": [("Ocean warming scenario","https://oceanservice.noaa.gov/facts/sea-level.html","sea level"),("Ocean acidification scenario","https://oceanservice.noaa.gov/facts/acidification.html","carbon dioxide")],
-    "Hidden History & Mysteries": [("Human origins","https://naturalhistory.si.edu/exhibits/david-h-koch-hall-human-origins","human"),("History of the web","https://home.cern/science/computing/birth-web","web")],
+    "What If Scenarios": [("Sea level rise scenario","https://oceanservice.noaa.gov/facts/sealevel.html","sea level"),("Ocean acidification scenario","https://oceanservice.noaa.gov/facts/acidification.html","carbon dioxide")],
+    "Hidden History & Mysteries": [("History of CERN","https://home.cern/about/who-we-are/our-history","cern"),("History of the web","https://home.cern/science/computing/birth-web","web"),("History of Hubble","https://science.nasa.gov/mission/hubble/overview/","hubble"),("Apollo 11 history","https://www.nasa.gov/mission/apollo-11/","apollo")],
     "Amazing World Facts": [("Ocean depth","https://oceanservice.noaa.gov/facts/oceandepth.html","ocean"),("Ocean tides","https://oceanservice.noaa.gov/facts/tides.html","tide")],
 }
 
