@@ -2,9 +2,9 @@
 
 import json
 import os
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request
 from uuid import uuid4
