@@ -1,0 +1,70 @@
+name: Fresh daily topic and factual audit test
+on:
+  push:
+    branches: [shorts-curiosity-upgrade]
+    paths: [.github/workflows/curiosity-fresh-daily-audit-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: isolated-history-test
+          run-id: 49095060280
+          github-token: ${{ github.token }}
+          path: motion-reels/prior
+      - working-directory: motion-reels
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from datetime import datetime
+          from curiosity_daily import IST, plan_review
+          from topic_rotation import daily_category
+          from curiosity_category_evidence import collect
+          from curiosity_live_evidence import fetch
+          from curiosity_generate import generate
+          from curiosity_audit import audit
+          now=datetime(2026,12,20,9,tzinfo=IST)
+          category=daily_category(now)["category"]
+          state=Path("prior/history.json")
+          history=json.loads(state.read_text())
+          excluded=[r["topic"] for batch in history.values() for r in batch]
+          candidates=collect(category,excluded)
+          out=Path("fresh-review")
+          out.mkdir()
+          rows=[]
+          for item in candidates:
+              if len(rows)==5:
+                  break
+              claims=item["claims"]
+              docs={c["source"]:fetch(c["source"]) for c in claims}
+              try:
+                  brief=generate(item["topic"],category,claims,docs)
+                  try:
+                      report=audit(brief,docs)
+                  except ValueError as error:
+                      brief=generate(item["topic"],category,claims,docs,str(error))
+                      report=audit(brief,docs)
+              except ValueError as error:
+                  print("Rejected candidate:",item["topic"],str(error))
+                  continue
+              rows.append({"brief":brief,"audit":report})
+              (out/f"{len(rows)}.json").write_text(json.dumps(rows[-1],ensure_ascii=False,indent=2))
+          assert len(rows)==5,"Insufficient audited fresh topics"
+          plan=plan_review(state,rows,now)
+          (out/"plan.json").write_text(json.dumps(plan,ensure_ascii=False))
+          print("Five fresh audited topics reserved in isolated history")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-daily-audit-review
+          path: motion-reels/fresh-review/
