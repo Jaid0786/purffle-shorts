@@ -453,7 +453,7 @@ jobs:
                   return {'items':[{'contentDetails':{'relatedPlaylists':{'uploads':'fixture'}}}]}
               assert label=='Duplicate check'
               return {'items':[]}
-          def lost(*args):
+          def lost(*args, **kwargs):
               remote=subprocess.check_output(['git','-C',str(s.parent),'show','HEAD:'+s.name])
               assert json.loads(remote)['status']=='attempt_pending'
               raise TimeoutError('Lost response')
@@ -530,9 +530,52 @@ jobs:
           print('Independent runner verified SHA, delayed marker, reconciliation and completed replay')
           PY
 
+  resumable-transport-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: motion-reels
+        run: |
+          python - <<'PY'
+          import io,json,tempfile
+          from pathlib import Path
+          from unittest.mock import patch
+          import youtube_publish as p
+          class Response(io.BytesIO):
+              headers={'Location':'https://www.googleapis.com/upload/youtube/v3/videos?upload_id=fixture'}
+          calls=[]
+          def fake(req,timeout):
+              calls.append(req)
+              if len(calls)==1:
+                  assert req.get_method()=='POST'
+                  assert 'uploadType=resumable' in req.full_url
+                  return Response(b'')
+              assert req.get_method()=='PUT'
+              assert req.data==b'fixture'
+              assert req.get_header('Content-range')=='bytes 0-6/7'
+              return Response(b'{"id":"abcdefghijk"}')
+          with tempfile.TemporaryDirectory() as tmp:
+              v=Path(tmp)/'fixture.mp4'
+              v.write_bytes(b'fixture')
+              with patch.object(p,'urlopen',side_effect=fake):
+                  assert p.resumable_upload(v,{'snippet':{}},{'Authorization':'Bearer fake'})=='abcdefghijk'
+              assert len(calls)==2
+              with patch.object(p,'urlopen',side_effect=[Response(b''),TimeoutError('lost')]) as transport:
+                  try:
+                      p.resumable_upload(v,{}, {})
+                  except TimeoutError:
+                      pass
+                  else:
+                      raise AssertionError('Expected timeout')
+                  assert transport.call_count==2
+          print('Resumable initiation, transfer and ambiguous failure verified offline')
+          PY
+
   guarded-production-upload:
-    needs: [audit, render, uploader-readiness, cloud-recovery-replay]
-    if: always() && github.ref == 'refs/heads/shorts-curiosity-upgrade' && github.event_name == 'workflow_dispatch' && inputs.mode == 'slot' && vars.KV_CURIOSITY_UPLOAD_ENABLED == 'true' && needs.cloud-recovery-replay.result == 'success' && needs.audit.result == 'success' && needs.uploader-readiness.result == 'success'
+    needs: [audit, render, uploader-readiness, cloud-recovery-replay, resumable-transport-test]
+    if: always() && github.ref == 'refs/heads/shorts-curiosity-upgrade' && github.event_name == 'workflow_dispatch' && inputs.mode == 'slot' && vars.KV_CURIOSITY_UPLOAD_ENABLED == 'true' && needs.cloud-recovery-replay.result == 'success' && needs.resumable-transport-test.result == 'success' && needs.audit.result == 'success' && needs.uploader-readiness.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
