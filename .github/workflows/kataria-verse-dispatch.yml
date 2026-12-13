@@ -418,7 +418,7 @@ jobs:
 
   cloud-recovery-test:
     needs: uploader-readiness
-    if: needs.uploader-readiness.result == 'success'
+    if: always() && needs.uploader-readiness.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -453,6 +453,7 @@ jobs:
           fi
   cloud-recovery-replay:
     needs: cloud-recovery-test
+    if: always() && needs.cloud-recovery-test.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
