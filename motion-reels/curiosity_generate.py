@@ -25,7 +25,7 @@ def generate(topic, category, claims, documents, audit_feedback=""):
     for name in names[:3]:
         for attempt in range(2):
             try:
-                result=request(name+":generateContent",{"contents":[{"parts":[{"text":prompt+"\nUse exactly this title prefix: "+emoji+" and suffix: #Shorts. Use 90–105 spoken words. "+feedback}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":8192,"responseSchema":{"type":"OBJECT","properties":{"title":{"type":"STRING"},"scenes":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"beat":{"type":"STRING"},"speech":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"text":{"type":"STRING"},"caption":{"type":"STRING"},"visual":{"type":"STRING"},"claim_ids":{"type":"ARRAY","items":{"type":"STRING"}}},"required":["text","caption","visual","claim_ids"]}}},"required":["beat","speech"]}}},"required":["title","scenes"]}}})
+                result=request(name+":generateContent",{"contents":[{"parts":[{"text":prompt+"\nUse exactly this title prefix: "+emoji+" and suffix: #Shorts. Count whitespace-separated words in text fields only, excluding captions and visual instructions. Target 100 total: hook 12, context 18, explanation 25, example 20, takeaway 17, CTA 8 words. "+feedback}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":8192,"responseSchema":{"type":"OBJECT","properties":{"title":{"type":"STRING"},"scenes":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"beat":{"type":"STRING"},"speech":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"text":{"type":"STRING"},"caption":{"type":"STRING"},"visual":{"type":"STRING"},"claim_ids":{"type":"ARRAY","items":{"type":"STRING"}}},"required":["text","caption","visual","claim_ids"]}}},"required":["beat","speech"]}}},"required":["title","scenes"]}}})
                 brief=json.loads(result["candidates"][0]["content"]["parts"][0]["text"])
                 title=brief["title"].strip().removesuffix("#Shorts").strip()
                 title=title.removeprefix(emoji).strip()
@@ -43,6 +43,8 @@ def generate(topic, category, claims, documents, audit_feedback=""):
                 time.sleep(5*(attempt+1))
             except (ValueError,KeyError,IndexError,TypeError,TimeoutError) as e:
                 print(name,"draft rejected",type(e).__name__,str(e)[:200],flush=True)
-                feedback="Use only supplied evidence. "+audit_feedback+" Correct previous validation error: "+str(e)[:200]
+                feedback="Use only supplied evidence. "+audit_feedback+" Correct previous validation error: "+str(e)[:300]
+                if "Narration outside word target" in str(e):
+                    feedback+=" Rewrite the previous narration to approximately 100 words, preserving supported facts and six beats. Previous draft: "+json.dumps(brief["scenes"],ensure_ascii=False)
                 time.sleep(2)
     raise RuntimeError("No valid draft; publishing prohibited")
