@@ -2,7 +2,7 @@ name: Curiosity five-topic semantic audit
 on:
   push:
     branches: [shorts-curiosity-upgrade]
-    paths: [.github/workflows/curiosity-five-audit-test.yml, motion-reels/curiosity_audit.py]
+    paths: [.github/workflows/curiosity-five-audit-test.yml, motion-reels/curiosity_audit.py, motion-reels/curiosity_generate.py, motion-reels/curiosity_editorial.py]
 permissions:
   contents: read
 jobs:
