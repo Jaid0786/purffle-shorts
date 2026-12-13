@@ -1,11 +1,11 @@
 """Select five evidence-backed reels and create an approval-only daily batch."""
 import argparse
-from datetime import date, datetime
-from hashlib import sha256
 import json
-from pathlib import Path
 import re
 import tempfile
+from datetime import date, datetime
+from hashlib import sha256
+from pathlib import Path
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
