@@ -1,0 +1,29 @@
+{
+  "2026-12-20": [
+    {
+      "topic": "Ocean tides",
+      "script_sha256": "a0251193da6920f3c0c0f1ed550f64b421edc7e28b08d9c04024d73db722c903",
+      "status": "reserved"
+    },
+    {
+      "topic": "Ocean salt",
+      "script_sha256": "6442f28518c1e7df057899d29f80c41554266bc3ed4928a5dd4f39e0c06ce987",
+      "status": "reserved"
+    },
+    {
+      "topic": "Ocean pressure",
+      "script_sha256": "bb7595f77206632c502362ab2c3cf8e268ebbc2c0f2430392311853615d65aaa",
+      "status": "reserved"
+    },
+    {
+      "topic": "Ocean sound",
+      "script_sha256": "4a831db7c5d8359f5ae6d0195a4183d03a2b02c8a09ba49c8be1f20fe94d9539",
+      "status": "reserved"
+    },
+    {
+      "topic": "Ocean waves",
+      "script_sha256": "0e164705b73b908d6a1f2de2e90a0edbf73e1d31754a1de8f7c979032c9736f3",
+      "status": "reserved"
+    }
+  ]
+}
