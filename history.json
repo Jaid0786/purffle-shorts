@@ -25,5 +25,32 @@
       "script_sha256": "7d589ff9383872a8c76c66a43ac12f0979ae11c9dee887bc9a642c6d594145d3",
       "status": "reserved"
     }
+  ],
+  "2026-12-14": [
+    {
+      "topic": "Antimatter",
+      "script_sha256": "0d00fa3cb46d00b9b55706023f5ece8812d4f9ac59122218a1b4a5d801960aaf",
+      "status": "reserved"
+    },
+    {
+      "topic": "Higgs boson",
+      "script_sha256": "89fe3be7518e41ae7d00386878592bcd6d546c81c27fb412d00094fe3d414542",
+      "status": "reserved"
+    },
+    {
+      "topic": "Dark matter",
+      "script_sha256": "258cde41a5fffeb7253772bfd2704b7c05275b07b505b64b89b1f9c265957fbd",
+      "status": "reserved"
+    },
+    {
+      "topic": "Standard Model",
+      "script_sha256": "2bc3dedd763ea7adc78e8d98a316e2bae90b0eb32f1ceebf18992579190bcc21",
+      "status": "reserved"
+    },
+    {
+      "topic": "Subatomic particles",
+      "script_sha256": "eda590aad7bea7de48eca298bb342f76da75b290a90dc61ecfd2ff01ec733f3c",
+      "status": "reserved"
+    }
   ]
 }
