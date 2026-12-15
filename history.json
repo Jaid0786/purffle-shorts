@@ -52,5 +52,32 @@
       "script_sha256": "eda590aad7bea7de48eca298bb342f76da75b290a90dc61ecfd2ff01ec733f3c",
       "status": "reserved"
     }
+  ],
+  "2026-12-15": [
+    {
+      "topic": "Stress",
+      "script_sha256": "7d5c827fa9df81a5cfbfc6e24e2b1dcdaa601886d6395761dfe3253424e7d786",
+      "status": "reserved"
+    },
+    {
+      "topic": "Depression",
+      "script_sha256": "7203bc2f2ed55ffb71765fd7706ae1919386a5a4c4a0cf4e2a89cd4b393a5b13",
+      "status": "reserved"
+    },
+    {
+      "topic": "Anxiety",
+      "script_sha256": "8620c929d4ca9315e260a5c841e23f8c17620ee0f1da7badd235da0922f766c0",
+      "status": "reserved"
+    },
+    {
+      "topic": "Bipolar disorder",
+      "script_sha256": "ad1213923dc0d064fd051f6e74ddb5db344ccfdea09acc38603575f5d316a5b5",
+      "status": "reserved"
+    },
+    {
+      "topic": "ADHD",
+      "script_sha256": "1a69050bf5d11809c53d4d2beff9b772d1f957d4b38b4160411fa848caea2388",
+      "status": "reserved"
+    }
   ]
 }
