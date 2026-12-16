@@ -79,5 +79,32 @@
       "script_sha256": "1a69050bf5d11809c53d4d2beff9b772d1f957d4b38b4160411fa848caea2388",
       "status": "reserved"
     }
+  ],
+  "2026-12-16": [
+    {
+      "topic": "Black holes",
+      "script_sha256": "1211019c55783f31abb1934b399a35cf2e441a8c9af29d7806c32958e6705599",
+      "status": "reserved"
+    },
+    {
+      "topic": "Stars",
+      "script_sha256": "012597c55b9e903740772af5589ce90da3e29b28a29eef16cc33b475bd28f962",
+      "status": "reserved"
+    },
+    {
+      "topic": "Mars",
+      "script_sha256": "f498d176c7a5e070a8a441ccd59c08d47ded442082e85e0f50ddd9368d52d0f4",
+      "status": "reserved"
+    },
+    {
+      "topic": "Jupiter",
+      "script_sha256": "9349e590792bf18bc32937e6437ae8301bf48f48d78bb0b478f53eaf40153e8b",
+      "status": "reserved"
+    },
+    {
+      "topic": "Saturn",
+      "script_sha256": "23bb383f4aa96a754fdcf1a7c33a03383ba22a88594cb1ea8f1b568f83bdc188",
+      "status": "reserved"
+    }
   ]
 }
