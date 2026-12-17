@@ -106,5 +106,32 @@
       "script_sha256": "23bb383f4aa96a754fdcf1a7c33a03383ba22a88594cb1ea8f1b568f83bdc188",
       "status": "reserved"
     }
+  ],
+  "2026-12-17": [
+    {
+      "topic": "Particle accelerators",
+      "script_sha256": "c8813c4876f58318f0a6b236c2bfd9012731f1b7d7aa4862313eb7ed7c337716",
+      "status": "reserved"
+    },
+    {
+      "topic": "Particle detectors",
+      "script_sha256": "da0b4e5b59b66ab5b5bbc30efc089e4afc1dd364b7ca1e70b636f9366c058ae9",
+      "status": "reserved"
+    },
+    {
+      "topic": "GPS",
+      "script_sha256": "de7578dfb2e0515c787aad1c4448d16b7d2c580d382167f66c1bb3a60c47a35d",
+      "status": "reserved"
+    },
+    {
+      "topic": "Sonar",
+      "script_sha256": "c653afb2b6077ddc2a22129b5a7a6ed3275edb0f49ed241d9b93069d4d739ea1",
+      "status": "reserved"
+    },
+    {
+      "topic": "Lidar mapping",
+      "script_sha256": "031124eabfff6635acbbb1e5e4aaa100e5654bb37ca454c8ecf1d305809b55fb",
+      "status": "reserved"
+    }
   ]
 }
