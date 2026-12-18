@@ -133,5 +133,32 @@
       "script_sha256": "031124eabfff6635acbbb1e5e4aaa100e5654bb37ca454c8ecf1d305809b55fb",
       "status": "reserved"
     }
+  ],
+  "2026-12-18": [
+    {
+      "topic": "Sea level rise scenario",
+      "script_sha256": "0c30ec3e73547073b06459734375aa0e754da556a922d48ff39fe5bed268f9d7",
+      "status": "reserved"
+    },
+    {
+      "topic": "Ocean acidification scenario",
+      "script_sha256": "b7afedb0440673661b7156d4c9961cdf0d4d27b4f8e137eb6f3e7c4899eaca86",
+      "status": "reserved"
+    },
+    {
+      "topic": "Coral bleaching scenario",
+      "script_sha256": "ee26b0976156cb9db9bfb5046d4b707413cc9f120048e62459f422c2310314f5",
+      "status": "reserved"
+    },
+    {
+      "topic": "Algal bloom scenario",
+      "script_sha256": "fa913ab9e58fd067e843f48700281fdf303a7371c5a5eb8390acdd602a43ee1e",
+      "status": "reserved"
+    },
+    {
+      "topic": "Storm surge scenario",
+      "script_sha256": "e1a13782d3310681ba07cb7458df928288e15a6dfdf753d04fe9ab5190edae0b",
+      "status": "reserved"
+    }
   ]
 }
