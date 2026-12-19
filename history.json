@@ -160,5 +160,32 @@
       "script_sha256": "e1a13782d3310681ba07cb7458df928288e15a6dfdf753d04fe9ab5190edae0b",
       "status": "reserved"
     }
+  ],
+  "2026-12-19": [
+    {
+      "topic": "History of CERN",
+      "script_sha256": "3c3d93bc359ecc668e8c026b0b6ace10d219ae7fa626116ad0d8034bc2cf1680",
+      "status": "reserved"
+    },
+    {
+      "topic": "History of Hubble",
+      "script_sha256": "a3b6d76d46ad9e2ee7e8f71f1132158ad7faad0bae91a4137064b21fcc98283a",
+      "status": "reserved"
+    },
+    {
+      "topic": "Apollo 11 history",
+      "script_sha256": "e9cb302060d2dd578902ed109e4ef529552afb3e8a2d89ca74db32647e3f4456",
+      "status": "reserved"
+    },
+    {
+      "topic": "apollo-8 mission history",
+      "script_sha256": "66a5bc0d7ff1883b5fa4a6ddcd55adf6396f106752f1db3950900fcdb2a45db9",
+      "status": "reserved"
+    },
+    {
+      "topic": "apollo-12 mission history",
+      "script_sha256": "76fdfd10a270dbded19fc33c87fbd8aa0161fdfeb73a25a9636c66ed10559d36",
+      "status": "reserved"
+    }
   ]
 }
